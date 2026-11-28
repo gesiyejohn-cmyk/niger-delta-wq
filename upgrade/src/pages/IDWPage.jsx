@@ -3,6 +3,7 @@ import { listSamples } from '../storage/samples.js';
 import { decimalToUTM, getStandardUTMZone } from '../engine/coordinates.js';
 import { generateIDWGrid } from '../engine/idw.js';
 import { downloadText } from '../storage/export.js';
+import { IDW_DEMO_SAMPLES } from '../engine/idwDemoData.js';
 
 const FIELDS = [['tds','Total dissolved solids','mg/L'],['ec','Electrical conductivity','µS/cm'],['no3','Nitrate','mg/L'],['fe','Iron','mg/L'],['cl','Chloride','mg/L']];
 const cellCSV = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
@@ -12,6 +13,7 @@ const isMeasuredFinite = value => value !== null && value !== undefined
 
 export default function IDWPage() {
   const [samples, setSamples] = useState([]);
+  const [useDemo, setUseDemo] = useState(false);
   const [field, setField] = useState('tds');
   const [power, setPower] = useState('2');
   const [neighbours, setNeighbours] = useState('8');
@@ -22,7 +24,8 @@ export default function IDWPage() {
   const [error, setError] = useState('');
   useEffect(() => { listSamples().then(setSamples).catch(e => setError(e.message)); }, []);
   const prepared = useMemo(() => {
-    const candidates = samples.filter(s => Number.isFinite(s.latitude) && Number.isFinite(s.longitude)
+    const sourceSamples = useDemo ? IDW_DEMO_SAMPLES : samples;
+    const candidates = sourceSamples.filter(s => Number.isFinite(s.latitude) && Number.isFinite(s.longitude)
       && s.coordinateDatum === 'WGS84' && s.coordinateStorageCRS === 'EPSG:4326'
       && isMeasuredFinite(s.parameters?.[field]?.canonical));
     if (!candidates.length) return { points: [], message: 'No samples have both WGS84 coordinates and a measured value for this parameter.' };
@@ -34,13 +37,13 @@ export default function IDWPage() {
       return { x: utm.easting, y: utm.northing, value: Number(s.parameters[field].canonical), label: s.sampleCode || s.stationName || s.id };
     });
     return { points, zone, epsg: candidates[0].latitude < 0 ? 32700 + zone : 32600 + zone };
-  }, [samples, field]);
+  }, [samples, field, useDemo]);
   function calculate() {
     setError(''); setResult(null);
     try {
       if (prepared.points.length < 3) throw new Error(prepared.message || 'At least three spatially distributed measured samples are required.');
       const grid = generateIDWGrid(prepared.points, { valueKey: 'value', power, neighbours, maxDistance, rows, columns });
-      setResult({ ...grid, zone: prepared.zone, epsg: prepared.epsg, parameter: field, sampleCount: prepared.points.length });
+      setResult({ ...grid, zone: prepared.zone, epsg: prepared.epsg, parameter: field, sampleCount: prepared.points.length, synthetic: useDemo });
     } catch (e) { setError(e.message); }
   }
   function exportGrid() {
@@ -59,6 +62,11 @@ export default function IDWPage() {
     <h1>Inverse distance weighting (IDW)</h1>
     <p className="muted">Exploratory interpolation of measured sample values. Coordinates are transformed from WGS84 into one common UTM zone in metres. The result is masked to the convex hull of the measured points and is not a groundwater-potential prediction.</p>
     <section className="panel">
+      <div className="button-row" role="group" aria-label="IDW dataset source" style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:12}}>
+        <button type="button" aria-pressed={!useDemo} onClick={() => { setUseDemo(false); setResult(null); setError(''); }}>Use my saved samples</button>
+        <button type="button" aria-pressed={useDemo} onClick={() => { setUseDemo(true); setResult(null); setError(''); }}>Load synthetic training example</button>
+      </div>
+      {useDemo && <p className="notice" role="status"><strong>Synthetic training data only.</strong> Nine fabricated records are loaded in memory for this IDW demonstration. They are not saved to your sample register, backup or sync queue, and must not be treated as field observations.</p>}
       <div className="form-grid">
         <label>Parameter<select value={field} onChange={e=>{setField(e.target.value);setResult(null);}}>{FIELDS.map(([k,n,u])=><option key={k} value={k}>{n} ({u})</option>)}</select></label>
         <label>IDW power<input type="number" min="0.1" step="0.1" value={power} onChange={e=>setPower(e.target.value)}/></label>
@@ -67,12 +75,12 @@ export default function IDWPage() {
         <label>Grid rows<input type="number" min="2" step="1" value={rows} onChange={e=>setRows(e.target.value)}/></label>
         <label>Grid columns<input type="number" min="2" step="1" value={columns} onChange={e=>setColumns(e.target.value)}/></label>
       </div>
-      <p className="muted">Eligible samples: {prepared.points.length}. {prepared.message || ('Common projection: WGS84 / UTM zone '+prepared.zone+' (EPSG:'+prepared.epsg+').')}</p>
+      <p className="muted">{useDemo ? 'Eligible synthetic training samples' : 'Eligible saved field samples'}: {prepared.points.length}. {prepared.message || ('Common projection: WGS84 / UTM zone '+prepared.zone+' (EPSG:'+prepared.epsg+').')}</p>
       <button type="button" className="primary" disabled={prepared.points.length < 3} onClick={calculate}>Generate IDW grid</button>
       {error && <p className="notice error" role="alert">{error}</p>}
       {result && <>
         <h2>Interpolated grid</h2>
-        <p className="muted">{result.sampleCount} measured samples · EPSG:{result.epsg} · {result.rows} × {result.columns} cells · range {low.toPrecision(4)} to {high.toPrecision(4)}</p>
+        <p className="muted">{result.sampleCount} {result.synthetic ? 'synthetic training samples' : 'saved samples'} · EPSG:{result.epsg} · {result.rows} × {result.columns} cells · range {low.toPrecision(4)} to {high.toPrecision(4)}</p>
         <div role="img" aria-label="IDW interpolated grid; blank cells are outside the sample convex hull" style={{display:'grid',gridTemplateColumns:'repeat('+result.columns+', minmax(8px,1fr))',gap:2,overflowX:'auto'}}>
           {result.cells.map((cell,i)=>{
             const t=cell.value==null||high===low?0.5:(cell.value-low)/(high-low);
