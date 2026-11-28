@@ -5,16 +5,16 @@ This checklist is a release gate, not a declaration that the application is prod
 ## Verified automated baseline
 
 - Candidate branch: `ndwq-coordinate-system-upgrade`
-- Candidate commit: `1515f056de494ad42689b5797ae4780a1623be70`
-- GitHub Actions run: [#46190758594](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46190758594)
+- Candidate commit: `1f61e70b11f1c7848e00b45b570d3e05a2d0ae66`
+- GitHub Actions run: [#46191322677](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46191322677)
 - `web-and-tests`, `android`, and `windows-desktop` jobs all completed successfully on this exact commit.
 - Scientific/geophysics and integration test suite: **279 passed, 0 failed**; web production build succeeded.
 - Android debug APK installed and launched in the API 35 CI emulator; isolated side-by-side preview APK also built. This is not physical-device acceptance.
 - Windows desktop installer artifact was generated. This is not evidence of installation/runtime on a Windows workstation.
 - CI artifacts (all expire 12 December 2026):
-  - Web: [artifact 15280474997](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46190758594/artifacts/15280474997) — 340,195 bytes.
-  - Android debug APK: [artifact 15281357396](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46190758594/artifacts/15281357396) — 8,169,566 bytes.
-  - Windows installer: [artifact 15281870886](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46190758594/artifacts/15281870886) — 95,615,546 bytes.
+  - Web: [artifact 15281860902](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46191322677/artifacts/15281860902) — 340,195 bytes.
+  - Android debug APK: [artifact 15282091794](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46191322677/artifacts/15282091794) — 8,169,564 bytes.
+  - Windows installer: [artifact 15282151374](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46191322677/artifacts/15282151374) — 95,615,438 bytes.
 - Artifacts are CI outputs, not signed production packages or a web deployment.
 
 ## Verified implementation scope and remaining engineering work
