@@ -173,3 +173,54 @@ export function getGeologicalColumnAtDistance(interpretation, distance) {
     }))
   };
 }
+
+
+function csvCell(value) {
+  let text = String(value ?? '');
+  // Prevent spreadsheet formula execution for user-authored text fields.
+  if (typeof value === 'string' && /^[\\t\\r ]*[=+\\-@]/.test(value)) text = "'" + text;
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+
+/** Build a portable JSON report without changing the saved interpretation. */
+export function buildGeologicalInterpretationJSON(interpretation, modelMetadata = {}, exportedAt = new Date().toISOString()) {
+  const valid = validateGeologicalInterpretation(interpretation);
+  return JSON.stringify({
+    format: 'niger-delta-wq-ert-geological-interpretation',
+    version: 1,
+    application: 'Niger Delta WQ',
+    exportedAt,
+    model: {
+      id: valid.ertModelId,
+      lineId: valid.lineId,
+      latitude: modelMetadata.latitude ?? null,
+      longitude: modelMetadata.longitude ?? null,
+      coordinateDatum: modelMetadata.coordinateDatum ?? null,
+      coordinateCRS: modelMetadata.coordinateCRS ?? null
+    },
+    interpretation: valid
+  }, null, 2);
+}
+
+/** Flatten station-by-unit boundaries into a spreadsheet-safe CSV report. */
+export function buildGeologicalInterpretationCSV(interpretation, modelMetadata = {}) {
+  const valid = validateGeologicalInterpretation(interpretation);
+  const rows = [[
+    'ERT model ID', 'ERT line ID', 'Latitude', 'Longitude', 'Coordinate datum', 'Coordinate CRS',
+    'Station distance (m)', 'Unit ID', 'Unit order', 'Geological unit', 'Top depth (m)',
+    'Bottom depth (m)', 'Thickness (m)', 'Confidence', 'Aquifer potential', 'Evidence',
+    'Interpretation status', 'Interpretation notes'
+  ]];
+  valid.stations.forEach(station => valid.units.forEach((unit, index) => {
+    const topDepth = station.boundaries[index];
+    const bottomDepth = station.boundaries[index + 1];
+    rows.push([
+      valid.ertModelId, valid.lineId, modelMetadata.latitude ?? '',
+      modelMetadata.longitude ?? '', modelMetadata.coordinateDatum ?? '',
+      modelMetadata.coordinateCRS ?? '', station.x, unit.id, index + 1, unit.name,
+      topDepth, bottomDepth, bottomDepth - topDepth, unit.confidence,
+      unit.aquiferPotential, unit.evidence, valid.interpretationStatus, valid.notes || ''
+    ]);
+  }));
+  return rows.map(row => row.map(csvCell).join(',')).join('\\r\\n');
+}
