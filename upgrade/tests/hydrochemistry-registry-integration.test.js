@@ -112,3 +112,12 @@ test('diagnostic: print the extracted parameter registry for release coverage re
   ));
   assert.ok(Object.keys(PARAMETER_REGISTRY).length > 0);
 });
+
+test('diagnostic: inspect packaged parameter and unit registry implementation', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const parameterSource = await readFile(new URL('../src/engine/parameters.js', import.meta.url), 'utf8');
+  const unitSource = await readFile(new URL('../src/engine/units.js', import.meta.url), 'utf8');
+  console.log('NDWQ_PARAMETERS_SOURCE ' + parameterSource);
+  console.log('NDWQ_UNITS_SOURCE ' + unitSource);
+  console.log('NDWQ_ECOLI_UNIT_PROBE ' + JSON.stringify(availableUnits('ecoli')));
+});
