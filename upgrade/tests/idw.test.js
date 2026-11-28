@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { convexHull, pointInConvexHull, idwInterpolate, generateIDWGrid } from '../src/engine/idw.js';
+import { convexHull, pointInConvexHull, idwInterpolate, generateIDWGrid, isFiniteIDWMeasurement } from '../src/engine/idw.js';
 
 const samples = [
   { x: 0, y: 0, tds: 10 },
@@ -155,4 +155,16 @@ test('IDW rejects non-finite weighted contributions instead of returning NaN', (
     }),
     /weighted sum is outside the supported numeric range/
   );
+});
+
+
+test('IDW measurement eligibility rejects boolean and object coercion while preserving numeric zero', () => {
+  assert.equal(isFiniteIDWMeasurement(0), true);
+  assert.equal(isFiniteIDWMeasurement('0'), true);
+  assert.equal(isFiniteIDWMeasurement(false), false);
+  assert.equal(isFiniteIDWMeasurement(true), false);
+  assert.equal(isFiniteIDWMeasurement({ value: 12 }), false);
+  assert.equal(isFiniteIDWMeasurement(''), false);
+  assert.equal(isFiniteIDWMeasurement('   '), false);
+  assert.equal(isFiniteIDWMeasurement(null), false);
 });
