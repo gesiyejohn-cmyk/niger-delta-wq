@@ -118,7 +118,10 @@ test('requested major ions and trace metals are present in the packaged sample r
   }
 });
 
-test('microbiological E. coli parameter remains a documented release gap until added to the registry', () => {
-  assert.equal(PARAMETER_REGISTRY.ecoli, undefined,
-    'E. coli must not be represented as present until it is added to the packaged registry and unit system');
+test('microbiological E. coli parameter is registered with a WHO non-detection objective', () => {
+  assert.equal(PARAMETER_REGISTRY.ecoli?.group, 'microbiological');
+  assert.equal(PARAMETER_REGISTRY.ecoli?.who?.max, 0);
+  assert.equal(PARAMETER_REGISTRY.ecoli?.son, null,
+    'do not assume a national objective without verifying the applicable current NIS edition');
+  assert.deepEqual(availableUnits('ecoli'), ['CFU/100 mL', 'MPN/100 mL']);
 });
