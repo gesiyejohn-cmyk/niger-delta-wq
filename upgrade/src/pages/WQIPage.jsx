@@ -8,6 +8,7 @@ import { saveWQIAssessment, listWQIAssessments, deleteWQIAssessment } from '../s
 // editor can store. Limits and ideal values are entered in each sample's
 // canonical unit; no standards are silently assumed for newly exposed fields.
 const PARAMETERS = Object.entries(PARAMETER_REGISTRY)
+  .filter(([, definition]) => definition.group !== 'microbiological')
   .map(([key, definition]) => [key, definition.name]);
 const field = { width: '100%', padding: 9, border: '1px solid #cbd5e1', borderRadius: 7, boxSizing: 'border-box' };
 
@@ -81,7 +82,7 @@ export default function WQIPage() {
   return <div className="page">
     <p className="eyebrow">WATER QUALITY ASSESSMENT</p>
     <h1>Water Quality Index (WQI)</h1>
-    <p className="muted">Calculate a weighted arithmetic WQI from a saved sample. Enter lower and/or upper acceptable limits and an ideal value for each parameter you intend to score, using the canonical unit shown for that saved sample. Parameters without configured limits and ideal values are not included. For two-sided ranges such as pH, enter both limits. The weight reference is the permissible value used for Wi = 1 / Si; it defaults to the upper limit, or the only limit entered. Standards are user-entered so the assessment records the selected WHO, Nigerian or project-specific reference.</p>
+    <p className="muted">Calculate a weighted arithmetic WQI from a saved sample. Enter lower and/or upper acceptable limits and an ideal value for each parameter you intend to score, using the canonical unit shown for that saved sample. Parameters without configured limits and ideal values are not included. Microbiological indicators such as E. coli are assessed separately using non-detection objectives in the registry-based CCME comparison, not the weighted-arithmetic chemical index. For two-sided ranges such as pH, enter both limits. The weight reference is the permissible value used for Wi = 1 / Si; it defaults to the upper limit, or the only limit entered. Standards are user-entered so the assessment records the selected WHO, Nigerian or project-specific reference.</p>
     {error && <p className="notice error" role="alert">{error}</p>}
     <section className="panel">
       <label>Select saved water sample
