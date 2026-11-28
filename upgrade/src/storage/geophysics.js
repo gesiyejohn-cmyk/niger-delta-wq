@@ -15,22 +15,39 @@ export async function saveVES(record) {
   return saved;
 }
 
+async function migrateLegacyVESInterpretations(db) {
+  const tx = db.transaction(['ves', 'vesInterpretations'], 'readwrite');
+  const transactionDone = tx.done;
+  transactionDone.catch(() => {});
+  const rawStore = tx.objectStore('ves');
+  const interpretationStore = tx.objectStore('vesInterpretations');
+  const rawRecords = await rawStore.getAll();
+  try {
+    for (const record of rawRecords) {
+      const legacy = record.interpretation;
+      if (!legacy || typeof legacy !== 'object' || Array.isArray(legacy)) continue;
+      const existing = await interpretationStore.get(record.id);
+      if (existing && JSON.stringify(existing) !== JSON.stringify({ ...legacy, id: record.id, vesId: record.id })) {
+        throw new Error(`VES record ${record.id} already has a different separately stored interpretation.`);
+      }
+      if (!existing) await interpretationStore.put({ ...legacy, id: record.id, vesId: record.id });
+      const normalized = { ...record };
+      delete normalized.interpretation;
+      await rawStore.put(normalized);
+    }
+    const savedInterpretations = await interpretationStore.getAll();
+    await transactionDone;
+    return { rawRecords, savedInterpretations };
+  } catch (error) {
+    try { tx.abort(); } catch { /* transaction may already be closed */ }
+    await transactionDone.catch(() => {});
+    throw new Error('VES interpretation migration was not completed: ' + error.message);
+  }
+}
+
 export async function listVES() {
   const db = await getDB();
-  const tx = db.transaction(['ves', 'vesInterpretations'], 'readwrite');
-  const rawRecords = await tx.objectStore('ves').getAll();
-  const interpretations = tx.objectStore('vesInterpretations');
-  // One-time, non-destructive migration of earlier records that stored the
-  // interpretation object inside the raw VES record.
-  for (const record of rawRecords) {
-    if (record.interpretation) {
-      await interpretations.put({ ...record.interpretation, id: record.id, vesId: record.id });
-      delete record.interpretation;
-      await tx.objectStore('ves').put(record);
-    }
-  }
-  const savedInterpretations = await interpretations.getAll();
-  await tx.done;
+  const { rawRecords, savedInterpretations } = await migrateLegacyVESInterpretations(db);
   const byVesId = new Map(savedInterpretations.map(item => [item.vesId || item.id, item]));
   return rawRecords.map(record => ({ ...record, interpretation: byVesId.get(record.id) || null }));
 }
