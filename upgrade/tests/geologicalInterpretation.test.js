@@ -147,7 +147,7 @@ test('geological interpretation CSV neutralises spreadsheet formulas in user tex
   unsafe.notes = '+cmd|/C calc';
   const csv = buildGeologicalInterpretationCSV(unsafe);
   assert.match(csv, /'=HYPERLINK/);
-  assert.match(csv, /'  @SUM/);
+  assert.match(csv, /'@SUM/);
   assert.match(csv, /'\+cmd/);
 });
 
