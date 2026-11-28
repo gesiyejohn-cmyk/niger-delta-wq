@@ -68,3 +68,18 @@ Release is **blocked** until the mandatory checks above are completed and their 
 - Pull requests #2 and #6 remain open drafts and unmerged. Do not merge either without separate explicit authorization.
 - Release blockers remain: persistent Android release signing/update compatibility, physical-device acceptance, populated-device backup/restore and legacy migration, scientific/reference-data acceptance for analytical/geophysical modules, Windows workstation acceptance, and web deployment.
 
+## Latest IDW validation candidate — 28 November 2026
+
+- Candidate branch: `ndwq-coordinate-system-upgrade`
+- Candidate commit: `8da8cb38f573651ebe4f2bfaff3f60551a881c57`
+- GitHub Actions run: [#46197865869](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46197865869) — `web-and-tests`, `android`, and `windows-desktop` all completed successfully on this exact commit.
+- Automated test suite: **287 passed, 0 failed**; web production build succeeded.
+- Android: original application ID `com.nigerdeltawq.mobile` debug APK installed and launched successfully in the API 35 CI emulator. A separate side-by-side preview package `com.nigerdeltawq.mobile.preview2` was also installed and launched. This is emulator smoke-test evidence, not physical-device acceptance.
+- IDW data-integrity correction: the shared measurement validator now rejects booleans, objects, blanks, null and non-finite values while preserving genuine numeric zero and numeric string zero. The page uses the same validator before candidate selection. Geographic input is bounded to latitude [-80, 84] and longitude [-180, 180] before UTM conversion.
+- Artifacts (all expire 12 December 2026):
+  - Web: [artifact 15283674244](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46197865869/artifacts/15283674244) — 340,414 bytes.
+  - Android debug APK: [artifact 15283699494](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46197865869/artifacts/15283699494) — 8,170,398 bytes; SHA-256 `69f24e8b911bd7dae3adb50585f24ba3387b7dc013da2fddeed99d0b2ca74304`.
+  - Windows installer: [artifact 15284273602](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46197865869/artifacts/15284273602) — 95,615,892 bytes.
+- These are CI artifacts. The Android APK is debug-signed; no production release key/update compatibility is established. Windows installer generation is not workstation acceptance; web artifact is not deployment.
+- Draft PRs #2 and #6 remain open and unmerged.
+- All mandatory release blockers in this document remain in force; do not request a user APK installation before the integrated candidate passes data-safety, signing and physical-device acceptance.
