@@ -710,3 +710,29 @@ The commit adds WQI page-integration regression coverage for the weighted-arithm
 This is same-commit automated CI and emulator evidence. It does **not** establish physical Android installation/visual acceptance, production Android signing or update compatibility with existing installations, real Windows installation/runtime, accessible web deployment/browser acceptance, backup/restore against the user's actual device data, or scientific acceptance sign-off. The Windows installer is unsigned. Do not uninstall, clear data or install a debug APK over an existing phone installation.
 
 PR #2 remains open and draft; it has not been merged. No production signing, deployment or public release was performed.
+
+
+## Exact-head cross-platform verification — 28 November 2026 (version 7 migration coverage)
+
+Branch `ndwq-coordinate-system-upgrade`, commit `be6beddd88302163f2885b4f00ed624148b86855` (message: `test: cover version 7 IndexedDB migration`) completed [workflow run #46179622156](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46179622156). The run head SHA matches the branch head and is associated with draft PR #2.
+
+All three required jobs completed successfully on this exact commit:
+
+- `web-and-tests`: **264 tests passed, 0 failed**; Vite production build and artifact upload passed.
+- `android`: original-identity debug APK built; API 35 emulator installed and launched it successfully, with `com.nigerdeltawq.mobile/.MainActivity` observed as the resumed activity. The isolated `com.nigerdeltawq.mobile.preview2` debug APK was also built, installed and launched.
+- `windows-desktop`: NSIS installer generated and uploaded. This is installer-build evidence; the installer remains unsigned and has not been installed/runtime-tested on a physical Windows machine.
+
+Android identity evidence from the job log:
+- Original package: `com.nigerdeltawq.mobile`; label: `Niger Delta WQ`; versionCode `1`; versionName `1.0`; launcher `com.nigerdeltawq.mobile.MainActivity`.
+- The original-identity app process and resumed activity were observed in the API 35 CI emulator. This does not establish physical-device visual acceptance or compatibility with the user's installed app. The CI APK is debug-signed; its signing identity is not a persistent production key.
+
+Artifacts (GitHub ZIP archive sizes and archive SHA-256):
+- Web `ndwq-integrated-web`, ID `15277445628`, **336,729 bytes**, SHA-256 `599e7e2e273ec57ed53e1c7a5cb2e8c17c4e0baf95dda30c9289f00acc7cf764`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46179622156/artifacts/15277445628); expires **12 December 2026 at 19:09:13 UTC**.
+- Android `ndwq-integrated-android-debug-apk`, ID `15276814417`, **8,160,282 bytes**, SHA-256 `47930ad542d153f6561a52d7b60d0b27974b20467d03c9f0cc0cd2796a66d25a`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46179622156/artifacts/15276814417); expires **12 December 2026 at 19:12:28 UTC**.
+- Windows `ndwq-integrated-windows-desktop`, ID `15277201429`, **95,612,794 bytes**, SHA-256 `21b07403b3488620695e608b2351c2c6b7dfaab82d70a6d08347abeabb25c7b0`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46179622156/artifacts/15277201429); expires **12 December 2026 at 19:10:54 UTC**.
+
+The focused migration regression constructs a version 7 IndexedDB database and verifies that upgrade to version 9 preserves existing samples, coordinate settings, VES readings and interpretations, ERT cells/source CSV/field readings, DRASTIC vulnerability assessments, WQI assessments and sync-queue records; it also checks creation of the separate ERT interpretation store and its index. The backup round-trip test additionally crosses a JSON stringify/parse file boundary and verifies the full 11-store backup payload, raw ERT source text, separate interpretations and null measurements.
+
+This is same-commit automated CI and emulator evidence only. Physical Android testing, safe backup/restore against the user's actual phone data, production signing/update compatibility, Windows physical installation/runtime, public web deployment/browser acceptance and scientific field validation remain outstanding. Do not uninstall, clear data or install a debug APK over an existing phone installation.
+
+PR #2 remains open, draft and unmerged. PR #6 remains unmerged. No production signing, deployment or public release was performed.
