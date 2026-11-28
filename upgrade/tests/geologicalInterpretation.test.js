@@ -128,7 +128,7 @@ test('exports a validated geological interpretation as station-by-unit CSV rows'
   const csv = buildGeologicalInterpretationCSV(validInterpretation, {
     latitude: 4.9, longitude: 6.1, coordinateDatum: 'WGS84', coordinateCRS: 'Geographic (WGS84)'
   });
-  const rows = csv.split('\\r\\n').map(line => line.split(','));
+  const rows = csv.split('\r\n');
   assert.match(csv, /Station distance \(m\)/);
   assert.match(csv, /WGS84/);
   assert.match(csv, /Topsoil/);
