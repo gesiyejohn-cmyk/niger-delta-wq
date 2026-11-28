@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {
   createGeologicalInterpretation,
   validateGeologicalInterpretation,
-  getGeologicalColumnAtDistance
+  getGeologicalColumnAtDistance,
+  buildGeologicalInterpretationCSV,
+  buildGeologicalInterpretationJSON
 } from '../src/engine/geologicalInterpretation.js';
 
 const model = {
@@ -119,4 +121,52 @@ test('rejects missing, coerced, and non-numeric ERT coordinates', () => {
     assert.throws(() => createGeologicalInterpretation(invalidModel), /invalid distance or depth coordinates/);
     assert.throws(() => validateGeologicalInterpretation(validInterpretation, invalidModel), /invalid coordinates/);
   }
+});
+
+
+test('exports a validated geological interpretation as station-by-unit CSV rows', () => {
+  const csv = buildGeologicalInterpretationCSV(validInterpretation, {
+    latitude: 4.9, longitude: 6.1, coordinateDatum: 'WGS84', coordinateCRS: 'Geographic (WGS84)'
+  });
+  const rows = csv.split('\\r\\n').map(line => line.split(','));
+  assert.match(csv, /Station distance \(m\)/);
+  assert.match(csv, /WGS84/);
+  assert.match(csv, /Topsoil/);
+  assert.match(csv, /Sandy clay/);
+  assert.match(csv, /Sand/);
+  assert.match(csv, /"6"/);
+  assert.match(csv, /"5.5"/);
+  assert.match(csv, /"9"/);
+  assert.equal(rows.length, 1 + validInterpretation.stations.length * validInterpretation.units.length);
+});
+
+test('geological interpretation CSV neutralises spreadsheet formulas in user text', () => {
+  const unsafe = structuredClone(validInterpretation);
+  unsafe.units[0].name = '=HYPERLINK("https://example.invalid","open")';
+  unsafe.units[0].evidence = '  @SUM(1,2)';
+  unsafe.notes = '+cmd|/C calc';
+  const csv = buildGeologicalInterpretationCSV(unsafe);
+  assert.match(csv, /'=HYPERLINK/);
+  assert.match(csv, /'  @SUM/);
+  assert.match(csv, /'\+cmd/);
+});
+
+test('JSON export is versioned, includes model coordinate metadata and preserves nulls', () => {
+  const json = buildGeologicalInterpretationJSON(validInterpretation, {
+    latitude: 4.9, longitude: 6.1, coordinateDatum: 'WGS84', coordinateCRS: 'Geographic (WGS84)'
+  }, '2026-11-29T00:00:00.000Z');
+  const parsed = JSON.parse(json);
+  assert.equal(parsed.format, 'niger-delta-wq-ert-geological-interpretation');
+  assert.equal(parsed.version, 1);
+  assert.equal(parsed.exportedAt, '2026-11-29T00:00:00.000Z');
+  assert.equal(parsed.model.coordinateDatum, 'WGS84');
+  assert.equal(parsed.interpretation.units.length, 3);
+  assert.equal(parsed.interpretation.units[2].evidence, 'Requires borehole confirmation');
+});
+
+test('geological interpretation exports refuse incomplete or invalid drafts', () => {
+  const incomplete = structuredClone(validInterpretation);
+  incomplete.units[0].evidence = ' ';
+  assert.throws(() => buildGeologicalInterpretationCSV(incomplete), /needs evidence notes/);
+  assert.throws(() => buildGeologicalInterpretationJSON(incomplete), /needs evidence notes/);
 });
