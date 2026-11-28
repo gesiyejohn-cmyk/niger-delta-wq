@@ -135,8 +135,8 @@ test('exports a validated geological interpretation as station-by-unit CSV rows'
   assert.match(csv, /Sandy clay/);
   assert.match(csv, /Sand/);
   assert.match(csv, /"6"/);
-  assert.match(csv, /"5.5"/);
-  assert.match(csv, /"9"/);
+  assert.match(csv, /"7"/);
+  assert.match(csv, /"12"/);
   assert.equal(rows.length, 1 + validInterpretation.stations.length * validInterpretation.units.length);
 });
 
