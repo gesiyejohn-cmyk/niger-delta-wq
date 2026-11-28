@@ -83,3 +83,21 @@ Release is **blocked** until the mandatory checks above are completed and their 
 - These are CI artifacts. The Android APK is debug-signed; no production release key/update compatibility is established. Windows installer generation is not workstation acceptance; web artifact is not deployment.
 - Draft PRs #2 and #6 remain open and unmerged.
 - All mandatory release blockers in this document remain in force; do not request a user APK installation before the integrated candidate passes data-safety, signing and physical-device acceptance.
+
+
+## Latest VES migration integrity candidate — 28 November 2026
+
+- Candidate branch: `ndwq-coordinate-system-upgrade`
+- Candidate commit: `2cc6de7868b6f4d432d584d1d6b99d44a8c8fdd8`
+- GitHub Actions run: [#46198836585](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46198836585) — `web-and-tests`, `android`, and `windows-desktop` all completed successfully on this exact commit.
+- Automated test suite: **288 passed, 0 failed**; web production build succeeded.
+- VES migration integrity correction: legacy interpretations embedded in VES raw records are migrated transactionally into the separate interpretation store. If a separate interpretation with the same VES ID already exists but differs, migration aborts rather than overwriting either interpretation. Stable comparison ignores object-key ordering. The regression test verifies that an earlier record's attempted migration writes are rolled back when a later conflict is encountered.
+- Android: debug APK build passed; package/signing identity recording passed; original-identity APK installed and launched successfully in the API 35 CI emulator; isolated side-by-side preview APK build passed. This is emulator smoke-test evidence, not physical-device acceptance.
+- Windows desktop installer build and upload passed.
+- CI artifacts (all expire 12 December 2026):
+  - Web: [artifact 15284364461](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46198836585/artifacts/15284364461) — 340,607 bytes.
+  - Android debug APK: [artifact 15284702999](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46198836585/artifacts/15284702999) — 8,170,914 bytes.
+  - Windows installer: [artifact 15285221122](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46198836585/artifacts/15285221122) — 95,615,734 bytes.
+- These are CI artifacts. Debug signing is not production signing; emulator launch is not physical-device acceptance; Windows installer generation is not workstation acceptance; the web artifact is not a public deployment.
+- Pull requests #2 and #6 remain open drafts and unmerged.
+- Mandatory release blockers remain in force: persistent Android release signing/update compatibility, physical-device acceptance, populated-device backup/restore and legacy migration acceptance, independent scientific/reference-data acceptance, Windows workstation acceptance, and web deployment. Do not request another APK installation before the integrated candidate passes data-safety, signing and physical-device gates.
