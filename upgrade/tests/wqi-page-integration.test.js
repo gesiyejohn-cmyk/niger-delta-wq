@@ -8,11 +8,12 @@ const page = readFileSync(new URL('../src/pages/WQIPage.jsx', import.meta.url), 
 test('weighted WQI form follows the complete sample parameter registry', () => {
   const registryEntries = Object.entries(PARAMETER_REGISTRY);
   assert.ok(registryEntries.length > 7, 'the sample registry must remain broader than the former seven-field WQI form');
+  assert.ok(registryEntries.some(([key]) => key === 'ecoli'), 'the sample registry includes E. coli');
   assert.ok(registryEntries.every(([key, definition]) => key && definition?.name),
     'every registered parameter must provide a key and display name');
 
   assert.match(page, /import\s*\{\s*PARAMETER_REGISTRY\s*\}\s*from\s*['"]\.\.\/engine\/parameters\.js['"]/);
-  assert.match(page, /const PARAMETERS = Object\.entries\(PARAMETER_REGISTRY\)\s*\.map\(\(\[key, definition\]\) => \[key, definition\.name\]\);/);
+  assert.match(page, /const PARAMETERS = Object\.entries\(PARAMETER_REGISTRY\)\s*\.filter\(\(\[, definition\]\) => definition\.group !== 'microbiological'\)\s*\.map\(\(\[key, definition\]\) => \[key, definition\.name\]\);/);
   assert.doesNotMatch(page, /const PARAMETERS\s*=\s*\[/,
     'the WQI form must not regress to a hard-coded subset of sample fields');
   assert.match(page, /PARAMETERS\.map\(\(\[key, label\]\) =>/,
