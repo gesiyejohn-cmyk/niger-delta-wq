@@ -25,7 +25,7 @@ export async function saveVES(record) {
   return saved;
 }
 
-async function migrateLegacyVESInterpretations(db) {
+export async function migrateLegacyVESInterpretations(db) {
   const tx = db.transaction(['ves', 'vesInterpretations'], 'readwrite');
   const transactionDone = tx.done;
   transactionDone.catch(() => {});
