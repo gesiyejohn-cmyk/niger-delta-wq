@@ -36,3 +36,19 @@ test('missing E. coli remains unmeasured, while a measured zero remains zero', (
   });
   assert.equal(toCanonical('ecoli', 0, 'CFU/100 mL').canonical, 0);
 });
+
+test('registry-based CCME WQI treats E. coli as a zero-detection objective', async () => {
+  const { computeDualWQI } = await import('../src/engine/wqi.js');
+  const absent = computeDualWQI({ ecoli: 0 });
+  assert.equal(absent.who.tests, 1);
+  assert.equal(absent.who.failedTests, 0);
+  assert.equal(absent.who.wqi, 100);
+  assert.deepEqual(absent.son.usedParams, [],
+    'SON objective remains unconfigured until the current national standard is verified');
+
+  const detected = computeDualWQI({ ecoli: 1 });
+  assert.equal(detected.who.tests, 1);
+  assert.equal(detected.who.failedTests, 1);
+  assert.equal(detected.who.wqi, 0);
+  assert.equal(detected.who.failures[0].id, 'ecoli');
+});
