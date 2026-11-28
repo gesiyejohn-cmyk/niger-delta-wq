@@ -13,7 +13,8 @@ const groups = [
   ['physical', 'Physical / field parameters'],
   ['cation', 'Major cations'],
   ['anion', 'Major anions'],
-  ['metal', 'Metals']
+  ['metal', 'Metals'],
+  ['microbiological', 'Microbiological parameters']
 ];
 
 export default function SampleEditor() {
