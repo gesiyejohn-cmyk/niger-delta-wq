@@ -178,7 +178,7 @@ export function getGeologicalColumnAtDistance(interpretation, distance) {
 function csvCell(value) {
   let text = String(value ?? '');
   // Prevent spreadsheet formula execution for user-authored text fields.
-  if (typeof value === 'string' && /^[\\t\\r ]*[=+\\-@]/.test(value)) text = "'" + text;
+  if (typeof value === 'string' && /^[\t\r ]*[=+\-@]/.test(value)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 }
 
@@ -222,5 +222,5 @@ export function buildGeologicalInterpretationCSV(interpretation, modelMetadata =
       unit.aquiferPotential, unit.evidence, valid.interpretationStatus, valid.notes || ''
     ]);
   }));
-  return rows.map(row => row.map(csvCell).join(',')).join('\\r\\n');
+  return rows.map(row => row.map(csvCell).join(',')).join('\r\n');
 }
