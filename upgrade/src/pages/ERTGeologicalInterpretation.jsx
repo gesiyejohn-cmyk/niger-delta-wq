@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
   createGeologicalInterpretation,
-  validateGeologicalInterpretation
+  validateGeologicalInterpretation,
+  buildGeologicalInterpretationCSV,
+  buildGeologicalInterpretationJSON
 } from '../engine/geologicalInterpretation.js';
 import {
   getERTInterpretation,
@@ -10,6 +12,17 @@ import {
 
 const field = { width: '100%', padding: 8, border: '1px solid #cbd5e1', borderRadius: 6, boxSizing: 'border-box' };
 const makeId = () => globalThis.crypto?.randomUUID?.() || 'unit-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+
+function downloadReport(filename, content, type) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 function freshDraft(model) {
   const base = createGeologicalInterpretation(model);
@@ -120,6 +133,26 @@ export default function ERTGeologicalInterpretation({ model, notify }) {
     });
   }
 
+  function exportCSV() {
+    try {
+      const csv = buildGeologicalInterpretationCSV(draft, model);
+      downloadReport((model.lineId || 'ERT-line') + '-geological-interpretation.csv', csv, 'text/csv;charset=utf-8');
+      notify('Validated geological interpretation CSV export prepared.', 'success');
+    } catch (error) {
+      notify('Interpretation CSV export unavailable: ' + error.message, 'error');
+    }
+  }
+
+  function exportJSON() {
+    try {
+      const json = buildGeologicalInterpretationJSON(draft, model);
+      downloadReport((model.lineId || 'ERT-line') + '-geological-interpretation.json', json, 'application/json;charset=utf-8');
+      notify('Versioned geological interpretation JSON export prepared.', 'success');
+    } catch (error) {
+      notify('Interpretation JSON export unavailable: ' + error.message, 'error');
+    }
+  }
+
   async function save() {
     setBusy(true);
     try {
@@ -205,5 +238,7 @@ export default function ERTGeologicalInterpretation({ model, notify }) {
     <button type="button" onClick={addStation} disabled={draft.stations.length >= 50}>Add intermediate station</button>
     <p className="muted">Status: provisional · {draft.stations.length} stations · {draft.units.length} units</p>
     <button type="button" className="primary" onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Validate and save interpretation'}</button>
+    <button type="button" onClick={exportCSV}>Export validated CSV</button>
+    <button type="button" onClick={exportJSON}>Export versioned JSON</button>
   </section>;
 }
