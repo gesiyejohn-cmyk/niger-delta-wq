@@ -103,21 +103,22 @@ test('blank registry values remain unmeasured while a measured zero remains zero
   assert.ok(Math.abs(inputs.Na - 22.989769) < 1e-5);
 });
 
-test('diagnostic: print the extracted parameter registry for release coverage review', () => {
-  console.log('NDWQ_PARAMETER_REGISTRY_AUDIT ' + JSON.stringify(
-    Object.entries(PARAMETER_REGISTRY).map(([key, config]) => ({
-      key, name: config.name, group: config.group,
-      units: availableUnits(key)
-    }))
-  ));
-  assert.ok(Object.keys(PARAMETER_REGISTRY).length > 0);
+test('requested major ions and trace metals are present in the packaged sample registry', () => {
+  const expectedGroups = {
+    na: 'cation', k: 'cation', ca: 'cation', mg: 'cation',
+    cl: 'anion', so4: 'anion', hco3: 'anion', co3: 'anion',
+    no3: 'anion', no2: 'anion', f: 'anion', po4: 'anion',
+    fe: 'metal', mn: 'metal', zn: 'metal', cu: 'metal',
+    pb: 'metal', cd: 'metal', cr: 'metal', ni: 'metal', as: 'metal'
+  };
+  for (const [key, group] of Object.entries(expectedGroups)) {
+    assert.ok(PARAMETER_REGISTRY[key], `missing requested parameter: ${key}`);
+    assert.equal(PARAMETER_REGISTRY[key].group, group, `incorrect registry group for ${key}`);
+    assert.ok(availableUnits(key).length > 0, `missing units for ${key}`);
+  }
 });
 
-test('diagnostic: inspect packaged parameter and unit registry implementation', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const parameterSource = await readFile(new URL('../src/engine/parameters.js', import.meta.url), 'utf8');
-  const unitSource = await readFile(new URL('../src/engine/units.js', import.meta.url), 'utf8');
-  console.log('NDWQ_PARAMETERS_SOURCE ' + parameterSource);
-  console.log('NDWQ_UNITS_SOURCE ' + unitSource);
-  console.log('NDWQ_ECOLI_UNIT_PROBE ' + JSON.stringify(availableUnits('ecoli')));
+test('microbiological E. coli parameter remains a documented release gap until added to the registry', () => {
+  assert.equal(PARAMETER_REGISTRY.ecoli, undefined,
+    'E. coli must not be represented as present until it is added to the packaged registry and unit system');
 });
