@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDB, deleteDB } from 'idb';
-import { getDB } from '../src/storage/db.js';
+import { getDB, upgradeDatabase, DATABASE_VERSION } from '../src/storage/db.js';
 import { listVES, listERT, getERTSource } from '../src/storage/geophysics.js';
 import { createDatabaseBackup } from '../src/storage/backup.js';
 
@@ -272,7 +272,7 @@ test('legacy VES interpretation conflict aborts migration without overwriting ei
     legacyDb.close();
     legacyDb = undefined;
 
-    upgradedDb = await getDB();
+    upgradedDb = await openDB(databaseName, DATABASE_VERSION, { upgrade: upgradeDatabase });
     await upgradedDb.put('vesInterpretations', existing);
     await assert.rejects(listVES(), /different separately stored interpretation/);
     const rawAfterFailure = await upgradedDb.get('ves', 'ves-conflict');
