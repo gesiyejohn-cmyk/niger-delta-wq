@@ -5,16 +5,29 @@ This checklist is a release gate, not a declaration that the application is prod
 ## Verified automated baseline
 
 - Candidate branch: `ndwq-coordinate-system-upgrade`
-- Candidate commit at checklist creation: `c43a9878c92ae80c88f157553e79824015256f02`
-- GitHub Actions run: [#46181576022](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46181576022)
-- `web-and-tests`, `android`, and `windows-desktop` jobs completed successfully.
-- Test suite reported 266 passing tests; web production build succeeded.
-- Android debug APK installed and launched in the API 35 CI emulator. This is not a physical-device acceptance test.
-- Windows installer artifact was generated. This is not evidence of installation/runtime on a Windows workstation.
-- Artifacts are CI outputs, not signed production packages.
+- Candidate commit: `20d9f53d9ae91d808cc268ba68dc144cee2d1206`
+- GitHub Actions run: [#46188273243](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46188273243)
+- `web-and-tests`, `android`, and `windows-desktop` jobs all completed successfully on this exact commit.
+- Scientific/geophysics and integration test suite: **269 passed, 0 failed**; web production build succeeded.
+- Android debug APK installed and launched in the API 35 CI emulator; isolated side-by-side preview APK also built. This is not physical-device acceptance.
+- Windows desktop installer artifact was generated. This is not evidence of installation/runtime on a Windows workstation.
+- CI artifacts (all expire 12 December 2026):
+  - Web: [artifact 15280965913](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46188273243) — 337,376 bytes.
+  - Android debug APK: [artifact 15280916808](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46188273243) — 8,161,789 bytes.
+  - Windows installer: [artifact 15280044626](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46188273243) — 95,612,903 bytes.
+- Artifacts are CI outputs, not signed production packages or a web deployment.
+
+## Verified implementation scope and remaining engineering work
+
+- Coordinate engine supports DD, DMS, DDM, hemisphere validation, WGS84 validation, UTM conversion, and zone exceptions; the latest CI includes independent UTM reference checks.
+- VES engine calculates Schlumberger and Wenner geometric factors/apparent resistivity. ERT field acquisition and imported inversion-cell visualisation are separate workflows.
+- WQI includes configurable weighted arithmetic and CCME calculations, including dataset-level CCME, with missing measurements excluded rather than zero-filled.
+- Analytics currently provides descriptive statistics, sample-value charts and pairwise Pearson correlation. **PCA and clustering are not implemented in this candidate** and remain required engineering work if the full agreed analytics scope is retained.
+- Synthetic IDW training data and instructions are committed under `upgrade/test-data/idw/`. The dataset is explicitly synthetic and is loaded into the workspace only, not the saved sample register.
 
 ## Mandatory release blockers
 
+- [ ] **PCA and clustering:** implement and validate the agreed analytical workflows; explicitly exclude missing values using documented pairwise/listwise rules and never replace missing measurements with zero. Test constant variables, insufficient rows, scale sensitivity, and independent validation.
 - [ ] **Persistent Android release identity:** configure and securely manage a persistent release signing key; document package ID, certificate fingerprint, versionCode/versionName and update compatibility. Do not assume the CI debug signer can update any existing phone installation.
 - [ ] **Physical Android acceptance:** on a controlled test device, install/update the candidate only after backing up the existing app data and confirming signer compatibility. Verify launch, navigation, offline operation, export and app restart. Record Android version, device model, APK hash and test results.
 - [ ] **Data-preservation acceptance:** create a full backup from a populated device; verify the downloaded JSON; test merge restore and replace restore on a separate test profile/device; verify samples, settings, sync queue, raw VES readings, separate VES interpretations, ERT models, raw ERT field readings, original ERT CSV source, ERT interpretations, vulnerability assessments and WQI history. Confirm blank/unmeasured values remain blank/null, not zero.
