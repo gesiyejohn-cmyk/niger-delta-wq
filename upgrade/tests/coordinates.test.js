@@ -188,3 +188,38 @@ test('empty coordinate pair remains optional while a one-sided pair is rejected'
   assert.throws(() => validateCoordinatePair({ latitude: '4.92', longitude: '' }), /both latitude and longitude/);
   assert.throws(() => validateCoordinatePair({ latitude: '', longitude: '6.26' }), /both latitude and longitude/);
 });
+
+
+test('WGS84 southern UTM conversion matches an independent PROJ EPSG:32732 reference', () => {
+  // Independent PROJ reference for latitude -4.92°, longitude 6.26°.
+  const utm = decimalToUTM(-4.92, 6.26, 32);
+  assert.equal(utm.epsg, 32732);
+  assert.ok(Math.abs(utm.easting - 196107.609) <= 0.001);
+  assert.ok(Math.abs(utm.northing - 9455555.212) <= 0.001);
+  const geographic = utmToDecimal(utm.easting, utm.northing, 32, 'S');
+  assert.ok(Math.abs(geographic.latitude + 4.92) < 0.00001);
+  assert.ok(Math.abs(geographic.longitude - 6.26) < 0.00001);
+});
+
+test('WGS84 UTM projection matches independent references in Norway and Svalbard exception zones', () => {
+  const norway = decimalToUTM(60, 4, 32);
+  assert.equal(norway.epsg, 32632);
+  assert.ok(Math.abs(norway.easting - 221288.770) <= 0.001);
+  assert.ok(Math.abs(norway.northing - 6661953.041) <= 0.001);
+
+  const svalbard = decimalToUTM(75, 15, 33);
+  assert.equal(svalbard.epsg, 32633);
+  assert.ok(Math.abs(svalbard.easting - 500000) <= 0.001);
+  assert.ok(Math.abs(svalbard.northing - 8323606.812) <= 0.001);
+});
+
+test('WGS84 UTM projection handles coordinates close to the southern latitude and antimeridian limits', () => {
+  const utm = decimalToUTM(-79.9, 179.9);
+  assert.equal(utm.zone, 60);
+  assert.equal(utm.epsg, 32760);
+  assert.ok(Math.abs(utm.easting - 556752.128) <= 0.001);
+  assert.ok(Math.abs(utm.northing - 1128161.373) <= 0.001);
+  const geographic = utmToDecimal(utm.easting, utm.northing, 60, 'S');
+  assert.ok(Math.abs(geographic.latitude + 79.9) < 0.00001);
+  assert.ok(Math.abs(geographic.longitude - 179.9) < 0.00001);
+});
