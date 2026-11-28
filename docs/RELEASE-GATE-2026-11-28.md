@@ -49,3 +49,22 @@ This checklist is a release gate, not a declaration that the application is prod
 ## Release decision
 
 Release is **blocked** until the mandatory checks above are completed and their evidence is reviewed on one identified release candidate. Keep draft PRs #2 and #6 unmerged unless the user explicitly changes that instruction. Do not ask the user to install another APK before the integrated candidate passes the data-safety, signing and physical-device gates.
+
+## Latest integrated E. coli candidate — 28 November 2026
+
+- Candidate branch: `ndwq-coordinate-system-upgrade`
+- Candidate commit: `7d64b9ef327a773d7e6c64906cd95e3a8eb31546`
+- GitHub Actions run: [#46196865420](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46196865420) — all three jobs completed successfully on this exact commit.
+- Web/scientific/integration tests: **286 passed, 0 failed**; web production build passed.
+- Android: original-identity debug APK built; package/signing metadata recorded; API 35 emulator boot, install and launch smoke test passed; separate preview APK build passed.
+- Windows desktop installer build and upload passed.
+- Artifacts (all expire 12 December 2026):
+  - Web: [artifact 15283498352](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46196865420/artifacts/15283498352) — 340,370 bytes.
+  - Android debug APK: [artifact 15284425891](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46196865420/artifacts/15284425891) — 8,170,275 bytes.
+  - Windows installer: [artifact 15284097492](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46196865420/artifacts/15284097492) — 95,615,745 bytes.
+- E. coli is present in the microbiological parameter registry with reported CFU/100 mL or MPN/100 mL units. The WHO objective is non-detection in 100 mL (max 0); no CFU↔MPN conversion is assumed. SON objective remains unconfigured pending confirmation against the applicable current national standard.
+- E. coli is excluded from the weighted-arithmetic chemical WQI and included in registry-driven CCME objective comparison. Tests cover non-detection, positive detection, blank/unmeasured values, and the separate weighted-arithmetic path.
+- This run is automated CI evidence only. Debug signing is not production signing; emulator launch is not physical-device acceptance; Windows installer generation is not workstation acceptance; the web artifact is not a public deployment.
+- Pull requests #2 and #6 remain open drafts and unmerged. Do not merge either without separate explicit authorization.
+- Release blockers remain: persistent Android release signing/update compatibility, physical-device acceptance, populated-device backup/restore and legacy migration, scientific/reference-data acceptance for analytical/geophysical modules, Windows workstation acceptance, and web deployment.
+
