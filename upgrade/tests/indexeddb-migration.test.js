@@ -248,3 +248,39 @@ test('version 7 to 9 migration adds later stores while preserving every existing
     await deleteDB(databaseName);
   }
 });
+
+
+test('legacy VES interpretation conflict aborts migration without overwriting either record', async () => {
+  const databaseName = 'niger-delta-wq-ves-conflict-regression';
+  await deleteDB(databaseName);
+  let legacyDb;
+  let upgradedDb;
+  try {
+    legacyDb = await openDB(databaseName, 6, {
+      upgrade(database) {
+        database.createObjectStore('ves', { keyPath: 'id' });
+        database.createObjectStore('vesInterpretations', { keyPath: 'id' });
+        database.createObjectStore('samples', { keyPath: 'id' });
+        database.createObjectStore('settings', { keyPath: 'key' });
+        database.createObjectStore('syncQueue', { keyPath: 'id', autoIncrement: true });
+        database.createObjectStore('ert', { keyPath: 'id' });
+      }
+    });
+    const embedded = { method: 'legacy interpretation', layers: [{ layer: 1, resistivity: 120 }] };
+    const existing = { id: 'ves-conflict', vesId: 'ves-conflict', method: 'separate interpretation', layers: [{ layer: 1, resistivity: 250 }] };
+    await legacyDb.put('ves', { id: 'ves-conflict', readings: [{ ab2: 5, mn2: 1, resistance: 10 }], interpretation: embedded });
+    legacyDb.close();
+    legacyDb = undefined;
+
+    upgradedDb = await getDB();
+    await upgradedDb.put('vesInterpretations', existing);
+    await assert.rejects(listVES(), /different separately stored interpretation/);
+    const rawAfterFailure = await upgradedDb.get('ves', 'ves-conflict');
+    assert.deepEqual(rawAfterFailure.interpretation, embedded, 'embedded legacy interpretation remains intact');
+    assert.deepEqual(await upgradedDb.get('vesInterpretations', 'ves-conflict'), existing, 'existing separate interpretation is not overwritten');
+  } finally {
+    legacyDb?.close();
+    upgradedDb?.close();
+    await deleteDB(databaseName);
+  }
+});
