@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { listSamples } from '../storage/samples.js';
 import { decimalToUTM, getStandardUTMZone } from '../engine/coordinates.js';
-import { generateIDWGrid } from '../engine/idw.js';
+import { generateIDWGrid, isFiniteIDWMeasurement } from '../engine/idw.js';
 import { downloadText } from '../storage/export.js';
 import { IDW_DEMO_SAMPLES } from '../engine/idwDemoData.js';
 
 const FIELDS = [['tds','Total dissolved solids','mg/L'],['ec','Electrical conductivity','µS/cm'],['no3','Nitrate','mg/L'],['fe','Iron','mg/L'],['cl','Chloride','mg/L']];
 const cellCSV = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
-const isMeasuredFinite = value => value !== null && value !== undefined
-  && !(typeof value === 'string' && value.trim() === '')
-  && Number.isFinite(Number(value));
+const isMeasuredFinite = isFiniteIDWMeasurement;
 
 export default function IDWPage() {
   const [samples, setSamples] = useState([]);
@@ -25,7 +23,8 @@ export default function IDWPage() {
   useEffect(() => { listSamples().then(setSamples).catch(e => setError(e.message)); }, []);
   const prepared = useMemo(() => {
     const sourceSamples = useDemo ? IDW_DEMO_SAMPLES : samples;
-    const candidates = sourceSamples.filter(s => Number.isFinite(s.latitude) && Number.isFinite(s.longitude)
+    const candidates = sourceSamples.filter(s => Number.isFinite(s.latitude) && s.latitude >= -80 && s.latitude <= 84
+      && Number.isFinite(s.longitude) && s.longitude >= -180 && s.longitude <= 180
       && s.coordinateDatum === 'WGS84' && s.coordinateStorageCRS === 'EPSG:4326'
       && isMeasuredFinite(s.parameters?.[field]?.canonical));
     if (!candidates.length) return { points: [], message: 'No samples have both WGS84 coordinates and a measured value for this parameter.' };
