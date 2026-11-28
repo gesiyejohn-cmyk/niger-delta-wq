@@ -185,3 +185,66 @@ test('version 8 to 9 migration adds ERT interpretations without replacing any ex
     await deleteDB(databaseName);
   }
 });
+
+
+test('version 7 to 9 migration adds later stores while preserving every existing record', async () => {
+  const databaseName = 'niger-delta-wq-v7-upgrade-regression';
+  await deleteDB(databaseName);
+  const version7StoreNames = [
+    'samples', 'settings', 'syncQueue', 'ves', 'vesInterpretations',
+    'ert', 'ertSource', 'ertFieldReadings', 'vulnerability', 'wqiAssessments'
+  ];
+  let legacyDb;
+  let upgradedDb;
+  try {
+    legacyDb = await openDB(databaseName, 7, {
+      upgrade(database) {
+        const samples = database.createObjectStore('samples', { keyPath: 'id' });
+        samples.createIndex('byCode', 'sampleCode');
+        samples.createIndex('byDate', 'collectionDate');
+        database.createObjectStore('settings', { keyPath: 'key' });
+        database.createObjectStore('syncQueue', { keyPath: 'id', autoIncrement: true });
+        for (const name of version7StoreNames.filter(name =>
+          !['samples', 'settings', 'syncQueue'].includes(name)
+        )) database.createObjectStore(name, { keyPath: 'id' });
+      }
+    });
+
+    const records = {
+      samples: { id: 'v7-sample', sampleCode: 'GW-V7-01', nitrate: null },
+      settings: { key: 'coordinateFormat', value: 'DDM' },
+      ves: { id: 'v7-ves', readings: [{ ab2: 10, mn2: 2, apparentResistivity: 145 }] },
+      vesInterpretations: { id: 'v7-ves', vesId: 'v7-ves', layers: [{ resistivity: 145, thickness: null }] },
+      ert: { id: 'v7-ert', cells: [{ x: 0, depth: 1, resistivity: 75 }] },
+      ertSource: { id: 'v7-ert', fileName: 'v7-line.csv', content: 'x,depth,resistivity\\n0,1,75' },
+      ertFieldReadings: { id: 'v7-reading', array: 'Wenner', apparentResistivity: 75 },
+      vulnerability: { id: 'v7-vulnerability', method: 'DRASTIC', weightedScore: 115 },
+      wqiAssessments: { id: 'v7-wqi', result: { wqi: 38 } }
+    };
+    for (const [name, record] of Object.entries(records)) await legacyDb.put(name, record);
+    const queueId = await legacyDb.add('syncQueue', { action: 'sample-upsert', recordId: 'v7-sample' });
+    legacyDb.close();
+    legacyDb = undefined;
+
+    const { upgradeDatabase, DATABASE_VERSION } = await import('../src/storage/db.js');
+    assert.equal(DATABASE_VERSION, 9);
+    upgradedDb = await openDB(databaseName, DATABASE_VERSION, { upgrade: upgradeDatabase });
+
+    assert.equal(upgradedDb.version, 9);
+    for (const name of version7StoreNames) {
+      assert.equal(upgradedDb.objectStoreNames.contains(name), true, 'version 7 store retained: ' + name);
+    }
+    assert.equal(upgradedDb.objectStoreNames.contains('ertInterpretations'), true);
+    for (const [name, record] of Object.entries(records)) {
+      assert.deepEqual(await upgradedDb.get(name, name === 'settings' ? record.key : record.id), record, name);
+    }
+    assert.equal((await upgradedDb.get('syncQueue', queueId)).recordId, 'v7-sample');
+    assert.equal(upgradedDb.transaction('samples', 'readonly').store.indexNames.contains('byCode'), true);
+    assert.equal(upgradedDb.transaction('samples', 'readonly').store.indexNames.contains('byDate'), true);
+    assert.deepEqual(await upgradedDb.getAll('ertInterpretations'), []);
+  } finally {
+    legacyDb?.close();
+    upgradedDb?.close();
+    await deleteDB(databaseName);
+  }
+});
