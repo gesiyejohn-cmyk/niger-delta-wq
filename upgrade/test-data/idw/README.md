@@ -6,28 +6,23 @@
 
 - `ndu-campus-synthetic-idw.csv`: nine sample records with WGS84 decimal-degree coordinates and example TDS, EC, nitrate, iron and chloride concentrations.
 
-## Entering the data in NDWQ
+## Using the example in NDWQ
 
-The current IDW page reads saved sample records; it does not bulk-import this CSV directly. Create nine sample records manually:
+The IDW workspace includes **Load synthetic training example**. This loads the nine records into the workspace's in-memory calculation input only; it does not create sample-register records, write to IndexedDB, add backup content or enqueue sync operations.
 
-1. Open **Register a sample**.
-2. Copy one `sample_code` into Sample code.
-3. Enter `latitude_dd` and `longitude_dd` as **Decimal Degrees (DD)**. Use WGS84 geographic coordinates (EPSG:4326); the app stores the geographic coordinates and handles the UTM projection for IDW.
-4. Under Water quality parameters, enter the row's values:
-   - `tds_mg_l` → Total dissolved solids, unit mg/L.
-   - `ec_us_cm` → Electrical conductivity, unit µS/cm.
-   - `no3_mg_l` → Nitrate, unit mg/L.
-   - `fe_mg_l` → Iron, unit mg/L.
-   - `cl_mg_l` → Chloride, unit mg/L.
-5. Save the sample, then repeat for all nine rows. Keep the `SYN-IDW-` prefix so the training records remain identifiable.
-6. Open **IDW** and select **Total dissolved solids (mg/L)**.
-7. Use the requested demonstration settings:
+1. Open **IDW**.
+2. Select **Load synthetic training example**. A visible warning identifies the dataset as synthetic.
+3. Select **Total dissolved solids (mg/L)**.
+4. Use the demonstration settings:
    - IDW power: **2**
    - Maximum neighbours: **8**
    - Maximum distance: **5000 m**
    - Grid rows: **20**
    - Grid columns: **20**
-8. Generate the grid. The nine points lie in one UTM zone (zone 32N, EPSG:32632) and form a 3 × 3 rectangular sample layout. Cells outside the convex hull remain masked. Export the grid CSV if required.
+5. Generate the grid and export the output CSV if required.
+6. Select **Use my saved samples** to return to the actual sample register dataset.
+
+The nine points lie in one UTM zone (zone 32N, EPSG:32632) and form a 3 × 3 rectangular sample layout. Cells outside the convex hull remain masked. The example is never silently added to the user's saved samples.
 
 ## Interpretation cautions
 
