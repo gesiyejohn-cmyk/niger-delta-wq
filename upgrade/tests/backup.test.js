@@ -126,9 +126,14 @@ test('full backup and replace restore preserve raw data, interpretations and mis
   const backup = await createDatabaseBackup();
   assert.equal(backup.stores.samples[0].nitrate, null);
   assert.equal(backup.stores.ertSource[0].content, fixture.ertSource[0].content);
+
+  // Exercise the same JSON serialization/deserialization boundary used by the
+  // downloaded backup file, rather than restoring the in-memory object only.
+  const portableBackup = JSON.parse(JSON.stringify(backup));
+  assert.equal(validateDatabaseBackup(portableBackup), portableBackup);
   await clearStores(db);
 
-  const restored = await restoreDatabaseBackup(backup, 'replace');
+  const restored = await restoreDatabaseBackup(portableBackup, 'replace');
   assert.deepEqual(restored, { restored: 11, skipped: 0, mode: 'replace' });
   for (const name of STORE_NAMES) {
     assert.deepEqual(await db.getAll(name), fixture[name], name + ' should round-trip without data loss');
