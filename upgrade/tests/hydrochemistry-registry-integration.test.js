@@ -102,3 +102,13 @@ test('blank registry values remain unmeasured while a measured zero remains zero
   assert.equal(inputs.Mg, null);
   assert.ok(Math.abs(inputs.Na - 22.989769) < 1e-5);
 });
+
+test('diagnostic: print the extracted parameter registry for release coverage review', () => {
+  console.log('NDWQ_PARAMETER_REGISTRY_AUDIT ' + JSON.stringify(
+    Object.entries(PARAMETER_REGISTRY).map(([key, config]) => ({
+      key, name: config.name, group: config.group,
+      units: availableUnits(key)
+    }))
+  ));
+  assert.ok(Object.keys(PARAMETER_REGISTRY).length > 0);
+});
