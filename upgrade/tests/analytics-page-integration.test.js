@@ -15,6 +15,6 @@ test('analytics page exposes PCA and k-means using the saved sample register', (
 test('multivariate page states listwise deletion and never imputes missing values with zero', () => {
   assert.match(page, /listwise-complete/);
   assert.match(page, /never zero-filled/);
-  assert.match(page, /Object\.fromEntries\(selected\.map\(key => \[key,s\.parameters\?\.\[key\]\?\.canonical\]\)\)/);
+  assert.match(page, /Object\\.fromEntries\\(selected\\.map\\(key => \\[key,\\s*s\\.parameters\\?\\.\\[key\\]\\?\\.canonical\\]\\)\\)/);
   assert.doesNotMatch(page, /canonical\s*\|\|\s*0/);
 });
