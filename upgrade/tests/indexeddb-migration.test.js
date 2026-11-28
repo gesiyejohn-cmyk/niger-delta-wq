@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDB, deleteDB } from 'idb';
 import { getDB, upgradeDatabase, DATABASE_VERSION } from '../src/storage/db.js';
-import { listVES, listERT, getERTSource } from '../src/storage/geophysics.js';
+import { listVES, listERT, getERTSource, migrateLegacyVESInterpretations } from '../src/storage/geophysics.js';
 import { createDatabaseBackup } from '../src/storage/backup.js';
 
 test('upgrades a version 6 database to version 9 without losing records or embedded source data', async () => {
@@ -274,7 +274,7 @@ test('legacy VES interpretation conflict aborts migration without overwriting ei
 
     upgradedDb = await openDB(databaseName, DATABASE_VERSION, { upgrade: upgradeDatabase });
     await upgradedDb.put('vesInterpretations', existing);
-    await assert.rejects(listVES(), /different separately stored interpretation/);
+    await assert.rejects(migrateLegacyVESInterpretations(upgradedDb), /different separately stored interpretation/);
     const rawAfterFailure = await upgradedDb.get('ves', 'ves-conflict');
     assert.deepEqual(rawAfterFailure.interpretation, embedded, 'embedded legacy interpretation remains intact');
     assert.deepEqual(await upgradedDb.get('vesInterpretations', 'ves-conflict'), existing, 'existing separate interpretation is not overwritten');
