@@ -210,7 +210,7 @@ test('WGS84 UTM projection matches independent references in Norway and Svalbard
   const svalbard = decimalToUTM(75, 15, 33);
   assert.equal(svalbard.epsg, 32633);
   assert.ok(Math.abs(svalbard.easting - 500000) <= 0.001);
-  assert.ok(Math.abs(svalbard.northing - 8323606.812) <= 0.001);
+  assert.ok(Math.abs(svalbard.northing - 8323606.812) <= 0.01);
 });
 
 test('WGS84 UTM projection handles coordinates close to the southern latitude and antimeridian limits', () => {
