@@ -4,6 +4,16 @@ import { getDB } from './db.js';
 
 const makeId = () => globalThis.crypto?.randomUUID?.() || `geo_${Date.now()}_${Math.random().toString(36).slice(2)}`;
 
+function stableSerialize(value) {
+  if (Array.isArray(value)) return '[' + value.map(stableSerialize).join(',') + ']';
+  if (value && typeof value === 'object') {
+    return '{' + Object.keys(value).sort().map(key =>
+      JSON.stringify(key) + ':' + stableSerialize(value[key])
+    ).join(',') + '}';
+  }
+  return JSON.stringify(value);
+}
+
 export async function saveVES(record) {
   const db = await getDB();
   const { interpretation, ...rawRecord } = record;
@@ -27,7 +37,7 @@ async function migrateLegacyVESInterpretations(db) {
       const legacy = record.interpretation;
       if (!legacy || typeof legacy !== 'object' || Array.isArray(legacy)) continue;
       const existing = await interpretationStore.get(record.id);
-      if (existing && JSON.stringify(existing) !== JSON.stringify({ ...legacy, id: record.id, vesId: record.id })) {
+      if (existing && stableSerialize(existing) !== stableSerialize({ ...legacy, id: record.id, vesId: record.id })) {
         throw new Error(`VES record ${record.id} already has a different separately stored interpretation.`);
       }
       if (!existing) await interpretationStore.put({ ...legacy, id: record.id, vesId: record.id });
