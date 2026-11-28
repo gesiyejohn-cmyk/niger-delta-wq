@@ -266,18 +266,25 @@ test('legacy VES interpretation conflict aborts migration without overwriting ei
         database.createObjectStore('ert', { keyPath: 'id' });
       }
     });
+    const earlierEmbedded = { method: 'legacy interpretation', layers: [{ layer: 1, resistivity: 120 }] };
     const embedded = { method: 'legacy interpretation', layers: [{ layer: 1, resistivity: 120 }] };
-    const existing = { id: 'ves-conflict', vesId: 'ves-conflict', method: 'separate interpretation', layers: [{ layer: 1, resistivity: 250 }] };
-    await legacyDb.put('ves', { id: 'ves-conflict', readings: [{ ab2: 5, mn2: 1, resistance: 10 }], interpretation: embedded });
+    const existing = { id: 'z-ves-conflict', vesId: 'z-ves-conflict', method: 'separate interpretation', layers: [{ layer: 1, resistivity: 250 }] };
+    // The first record is eligible for migration; the later record conflicts.
+    // Aborting must roll back the earlier writes as well as preserve the conflict.
+    await legacyDb.put('ves', { id: 'a-ves-valid', readings: [], interpretation: earlierEmbedded });
+    await legacyDb.put('ves', { id: 'z-ves-conflict', readings: [{ ab2: 5, mn2: 1, resistance: 10 }], interpretation: embedded });
     legacyDb.close();
     legacyDb = undefined;
 
     upgradedDb = await openDB(databaseName, DATABASE_VERSION, { upgrade: upgradeDatabase });
     await upgradedDb.put('vesInterpretations', existing);
     await assert.rejects(migrateLegacyVESInterpretations(upgradedDb), /different separately stored interpretation/);
-    const rawAfterFailure = await upgradedDb.get('ves', 'ves-conflict');
-    assert.deepEqual(rawAfterFailure.interpretation, embedded, 'embedded legacy interpretation remains intact');
-    assert.deepEqual(await upgradedDb.get('vesInterpretations', 'ves-conflict'), existing, 'existing separate interpretation is not overwritten');
+    const earlierAfterFailure = await upgradedDb.get('ves', 'a-ves-valid');
+    assert.deepEqual(earlierAfterFailure.interpretation, earlierEmbedded, 'earlier embedded interpretation remains after transaction rollback');
+    assert.equal(await upgradedDb.get('vesInterpretations', 'a-ves-valid'), undefined, 'earlier separate interpretation write is rolled back');
+    const rawAfterFailure = await upgradedDb.get('ves', 'z-ves-conflict');
+    assert.deepEqual(rawAfterFailure.interpretation, embedded, 'conflicting embedded legacy interpretation remains intact');
+    assert.deepEqual(await upgradedDb.get('vesInterpretations', 'z-ves-conflict'), existing, 'existing separate interpretation is not overwritten');
   } finally {
     legacyDb?.close();
     upgradedDb?.close();
