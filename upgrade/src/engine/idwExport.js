@@ -13,7 +13,7 @@ const DATASET_METADATA = Object.freeze({
 
 const csvCell = value => {
   let text = String(value ?? '');
-  if (typeof value === 'string' && /^\\s*[=+\\-@]/.test(text)) text = "'" + text;
+  if (typeof value === 'string' && /^\s*[=+\-@]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 };
 
@@ -56,7 +56,7 @@ export function buildIDWGridCSV(result) {
   ]);
   return [EXPORT_COLUMNS, metadataRow, ...cellRows]
     .map(row => row.map(csvCell).join(','))
-    .join('\\r\\n');
+    .join('\r\n');
 }
 
 export function getIDWGridExportFilename(result) {

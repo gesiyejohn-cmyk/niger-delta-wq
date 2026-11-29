@@ -48,7 +48,7 @@ const baseResult = {
 
 test('synthetic IDW CSV identifies its training-only provenance in metadata and filename', () => {
   const rows = buildIDWGridCSV({ ...baseResult, synthetic: true })
-    .split('\\r\\n')
+    .split('\r\n')
     .map(parseCSVLine);
   assert.equal(rows.length, 4);
   assert.equal(rows[0].length, 19);
@@ -73,7 +73,7 @@ test('synthetic IDW CSV identifies its training-only provenance in metadata and 
 
 test('saved-sample IDW CSV does not claim that field provenance has been verified', () => {
   const rows = buildIDWGridCSV({ ...baseResult, synthetic: false })
-    .split('\\r\\n')
+    .split('\r\n')
     .map(parseCSVLine);
   assert.equal(rows[1][1], 'saved_sample_registry');
   assert.equal(rows[1][2], 'Saved sample registry; field provenance not independently verified');
@@ -85,9 +85,9 @@ test('saved-sample IDW CSV does not claim that field provenance has been verifie
 
 test('IDW CSV escapes spreadsheet formulas in string metadata', () => {
   const rows = buildIDWGridCSV({ ...baseResult, synthetic: true, parameter: '=HYPERLINK("x")' })
-    .split('\\r\\n')
+    .split('\r\n')
     .map(parseCSVLine);
-  assert.equal(rows[1][4], '\'=HYPERLINK("x")');
+  assert.equal(rows[1][4], "'=HYPERLINK(\"x\")");
   assert.equal(getIDWGridExportFilename({ ...baseResult, parameter: '../tds', synthetic: true }),
     'ndwq-synthetic-training-idw-__tds-EPSG32632.csv');
 });
