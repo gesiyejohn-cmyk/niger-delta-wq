@@ -240,3 +240,33 @@ test('failed merge restore rolls back earlier imported records and preserves exi
     'a failed merge must not leave a partially imported record or alter existing data'
   );
 });
+
+
+test('failed multi-store merge restore rolls back records written to earlier stores', async () => {
+  const db = await getDB();
+  await clearStores(db);
+  await db.put('settings', { key: 'coordinateFormat', value: 'DD' });
+  const backup = {
+    format: BACKUP_FORMAT,
+    version: 1,
+    stores: {
+      samples: [{ id: 'sample-cross-store-import', sampleCode: 'MUST ROLL BACK' }],
+      settings: [{ key: 'coordinateFormat', value: 'DMS', unsupported: () => 'not cloneable' }]
+    }
+  };
+
+  await assert.rejects(
+    restoreDatabaseBackup(backup, 'merge'),
+    /Restore was not completed/
+  );
+  assert.equal(
+    await db.get('samples', 'sample-cross-store-import'),
+    undefined,
+    'a later-store failure must roll back writes made to an earlier store'
+  );
+  assert.deepEqual(
+    await db.get('settings', 'coordinateFormat'),
+    { key: 'coordinateFormat', value: 'DD' },
+    'the pre-existing setting must remain unchanged'
+  );
+});
