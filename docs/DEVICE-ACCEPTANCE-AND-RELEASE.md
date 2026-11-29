@@ -766,3 +766,14 @@ This is same-commit automated CI and emulator evidence only. It does not establi
 The specifically requested historical [run #43762079209](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/43762079209) completed with an Android emulator-runner failure before the APK install/start commands; no Android artifact was uploaded by that run. Later custom bounded-emulator workflow runs #46201138880 and #46264250433 passed the original-identity and preview launch checks. This later evidence supersedes the failed historical runner attempt but remains CI emulator evidence, not physical-device acceptance.
 
 PR #2 remains open, draft and unmerged. No production signing, public deployment or release was performed.
+
+
+## Partial exact-head CI evidence — 29 November 2026
+
+Branch `ndwq-coordinate-system-upgrade`, commit `20b8157092b0c17536809bd850890ff867451f6d`, is being checked by [workflow run #46315987795](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46315987795).
+
+- `web-and-tests`: **301 tests passed, 0 failed**; production Vite build and web artifact upload passed.
+- Web artifact `ndwq-integrated-web`: ID `15331843096`, **341,662 bytes**, SHA-256 `a8d96dde73dbb4894d403996de28899a3c51a06819808c73de1d3f712e50e850`; expires **13 December 2026 at 22:07:54 UTC**.
+- At the time this evidence was recorded, `android` was building the debug APK after successful API 35 system-image setup, and `windows-desktop` was still installing dependencies/building the installer. Their emulator launch, signing metadata, installer upload and artifact checks were **not yet complete**.
+
+This is deliberately partial evidence, not a three-platform pass or release milestone. Continue checking this exact commit's workflow. Android debug signing is not production signing; CI emulator launch is not physical-device acceptance; installer generation is not Windows runtime acceptance. Do not install an APK on the user's phone until backup, signing and update compatibility gates are satisfied.
