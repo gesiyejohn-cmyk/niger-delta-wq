@@ -843,3 +843,21 @@ Artifacts (GitHub artifact archive metadata):
 This is a verified automated three-platform CI milestone on the exact commit, including API 35 emulator launch for the original package and artifact generation for all platforms. It is **not** authorization to install the debug APK on the user's phone or a production release. The CI Android artifact is debug-signed; persistent production signing and compatibility with existing installations remain unverified. Physical Android acceptance, safe backup/restore against the user's phone data, physical Windows installation/runtime, public web deployment/browser acceptance, and scientific field validation remain outstanding. Do not uninstall, clear data, or install over existing phone installations before backup and signer/update compatibility are established.
 
 PR #2 remains open, draft and unmerged. PR #6 remains open, draft and unmerged. No production signing, public deployment, merge, or release was performed.
+
+
+## Completed exact-head three-platform CI evidence — workflow #46320182898
+
+On 29 November 2026, branch `ndwq-coordinate-system-upgrade` at commit `fc28a161b0bb0dccc9fb4faf663ea5d2f2fe73ee` completed [workflow run #46320182898](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46320182898) successfully. The run head matches the branch commit. All three jobs completed successfully:
+
+- `web-and-tests`: scientific/geophysics test step, production web build and artifact upload passed.
+- `android`: API 35 emulator boot and original-identity APK install/launch passed. APK metadata confirms package `com.nigerdeltawq.mobile`, versionCode 1/versionName 1.0, app label `Niger Delta WQ`, launcher `com.nigerdeltawq.mobile.MainActivity`. The side-by-side preview APK was built with package `com.nigerdeltawq.mobile.preview2`, then installed and launched on the CI emulator; the resumed activity was confirmed. Both APKs use the CI Android Debug certificate (SHA-256 `91e8328532ff49aa39e86f0d119d5fa710193ce820326bbc88b2bb37b7c167a5`), not a persistent production key.
+- `windows-desktop`: Windows NSIS installer build and artifact upload passed. Installer remains unsigned; this does not prove Windows installation/runtime acceptance.
+
+Artifacts (GitHub archive metadata):
+- Web `ndwq-integrated-web`: ID `15333736472`, **342,352 bytes**, SHA-256 `8137196539fee6451677768c113b5cfb4bad5416d3d4abf8b754f8e027717177`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46320182898/artifacts/15333736472); expires **13 December 2026 at 22:52:55 UTC**.
+- Android `ndwq-integrated-android-debug-apk`: ID `15333926452`, **8,175,529 bytes**, archive digest SHA-256 `ae01537af19972dd4ce033757745c4416d639f44f77d66f3a55624069f7c4bc1`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46320182898/artifacts/15333926452); expires **13 December 2026 at 22:57:20 UTC**. The archive contains the original-identity debug APK, preview debug APK and build/signing metadata.
+- Windows `ndwq-integrated-windows-desktop`: ID `15333866242`, **95,617,493 bytes**, SHA-256 `bea34d668fb0b9c845b0302f8402ec8e899b3eab347502ba706b1edcfe9159ec`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46320182898/artifacts/15333866242); expires **13 December 2026 at 22:54:26 UTC**.
+
+This is an exact-head automated three-platform build/test/emulator-smoke-test milestone. It is not a production release or physical-device acceptance. Android debug signing is not proven compatible with existing phone installations; do not install over, uninstall, or clear data from existing copies. Persistent production signing/update compatibility, real-device backup/restore and physical Android acceptance, physical Windows installation/runtime, accessible web deployment/browser acceptance, and scientific field validation remain open. No production signing, deployment, merge or release was performed.
+
+PR #2 remains open, draft and unmerged. PR #6 remains open, draft and unmerged.
