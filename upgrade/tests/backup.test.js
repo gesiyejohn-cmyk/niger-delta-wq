@@ -251,7 +251,7 @@ test('failed multi-store merge restore rolls back records written to earlier sto
     version: 1,
     stores: {
       samples: [{ id: 'sample-cross-store-import', sampleCode: 'MUST ROLL BACK' }],
-      settings: [{ key: 'coordinateFormat', value: 'DMS', unsupported: () => 'not cloneable' }]
+      settings: [{ key: 'invalid-setting', value: 'DMS', unsupported: () => 'not cloneable' }]
     }
   };
 
@@ -263,6 +263,11 @@ test('failed multi-store merge restore rolls back records written to earlier sto
     await db.get('samples', 'sample-cross-store-import'),
     undefined,
     'a later-store failure must roll back writes made to an earlier store'
+  );
+  assert.equal(
+    await db.get('settings', 'invalid-setting'),
+    undefined,
+    'the invalid record in the later store must not be imported'
   );
   assert.deepEqual(
     await db.get('settings', 'coordinateFormat'),
