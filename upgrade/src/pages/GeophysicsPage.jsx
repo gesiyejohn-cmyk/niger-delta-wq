@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Papa from 'papaparse';
 import { calculateVES, validateVES, validateERT } from '../engine/geophysics.js';
 import { calculateERTMeasurement, prepareERTFieldDrafts } from '../engine/ertAcquisition.js';
@@ -30,6 +30,43 @@ export default function GeophysicsPage() {
   const [selectedErtModelId, setSelectedErtModelId] = useState('');
   const [msg, setMsg] = useState('');
   const [msgType, setMsgType] = useState('info');
+  const [ertPlotView, setErtPlotView] = useState({ x: 0, y: 0, zoom: 1 });
+  const ertPlotDrag = useRef(null);
+
+  function clampERTPlotOffset(value, zoom, limit) {
+    return Math.max(-limit * (zoom - 1), Math.min(0, value));
+  }
+  function changeERTPlotZoom(direction) {
+    setErtPlotView(current => {
+      const zoom = Math.max(1, Math.min(4, Number((current.zoom + direction).toFixed(2))));
+      const ratio = zoom / current.zoom;
+      return {
+        zoom,
+        x: clampERTPlotOffset(315 - (315 - current.x) * ratio, zoom, 650),
+        y: clampERTPlotOffset(150 - (150 - current.y) * ratio, zoom, 295)
+      };
+    });
+  }
+  function startERTPlotPan(event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    ertPlotDrag.current = { pointerId: event.pointerId, clientX: event.clientX, clientY: event.clientY, width: bounds.width, height: bounds.height, x: ertPlotView.x, y: ertPlotView.y };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }
+  function moveERTPlotPan(event) {
+    const drag = ertPlotDrag.current;
+    if (!drag || drag.pointerId !== event.pointerId || !drag.width || !drag.height) return;
+    const dx = (event.clientX - drag.clientX) * 760 / drag.width;
+    const dy = (event.clientY - drag.clientY) * 390 / drag.height;
+    setErtPlotView(current => ({
+      ...current,
+      x: clampERTPlotOffset(drag.x + dx, current.zoom, 650),
+      y: clampERTPlotOffset(drag.y + dy, current.zoom, 295)
+    }));
+  }
+  function endERTPlotPan(event) {
+    if (ertPlotDrag.current?.pointerId === event.pointerId) ertPlotDrag.current = null;
+  }
 
   async function refresh() {
     try {
@@ -330,24 +367,33 @@ export default function GeophysicsPage() {
           </label>
           <p className="muted">Showing {activeERTModel?.lineId || 'Unlabelled line'} only. Other survey lines are kept separate because their distance coordinates may have different origins.</p>
           <p className="muted">This is a plot of imported model points, not a continuous interpolated tomogram. Select a point to inspect its measured/imported value. A dense, gridded inversion export is needed for a continuous colour section.</p>
-          <svg viewBox="0 0 760 390" role="img" aria-label="ERT resistivity point plot with distance and depth axes" style={{ width: '100%', background: '#f8fafc', border: '1px solid #cbd5e1' }}>
-            <path d="M65 25V330H730" fill="none" stroke="#475569" strokeWidth="1.5" />
-            <text x="65" y="16" fontSize="12" fill="#334155">Depth (m)</text>
-            <text x="350" y="375" fontSize="12" fill="#334155">Distance along line (m)</text>
-            <text x="20" y="335" fontSize="11" fill="#64748b">0</text>
-            <text x="20" y="45" fontSize="11" fill="#64748b">{maxDepth}</text>
-            <text x="65" y="348" fontSize="11" fill="#64748b">{minX}</text>
-            <text x="700" y="348" fontSize="11" fill="#64748b">{maxX}</text>
-            {displayCells.map(cell => {
-              const x = 65 + ((cell.x - minX) / (maxX - minX || 1)) * 650;
-              const y = 30 + (cell.depth / maxDepth) * 295;
-              return <circle key={cell.key} cx={x} cy={y} r={selectedCell?.key === cell.key ? 11 : 8}
-                fill={colourFor(cell.resistivity)} stroke={selectedCell?.key === cell.key ? '#0f172a' : '#ffffff'}
-                strokeWidth="2" role="button" tabIndex="0"
-                aria-label={cell.resistivity + ' ohm metres at distance ' + cell.x + ' metres and depth ' + cell.depth + ' metres'}
-                onClick={() => setSelectedCell(cell)}
-                onKeyDown={event => (event.key === 'Enter' || event.key === ' ') && setSelectedCell(cell)} />
-            })}
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', margin: '8px 0' }}>
+            <button type="button" onClick={() => changeERTPlotZoom(0.25)} disabled={ertPlotView.zoom >= 4} aria-label="Zoom in ERT point plot">Zoom in</button>
+            <button type="button" onClick={() => changeERTPlotZoom(-0.25)} disabled={ertPlotView.zoom <= 1} aria-label="Zoom out ERT point plot">Zoom out</button>
+            <button type="button" onClick={() => { setErtPlotView({ x: 0, y: 0, zoom: 1 }); ertPlotDrag.current = null; }}>Reset view</button>
+            <span className="muted" aria-live="polite">Zoom {Math.round(ertPlotView.zoom * 100)}% · Drag the plot background to pan.</span>
+          </div>
+          <svg viewBox="0 0 760 390" role="img" aria-label="ERT resistivity point plot with distance and depth axes; drag background to pan" onPointerDown={startERTPlotPan} onPointerMove={moveERTPlotPan} onPointerUp={endERTPlotPan} onPointerCancel={endERTPlotPan} style={{ width: '100%', background: '#f8fafc', border: '1px solid #cbd5e1', touchAction: 'none', cursor: ertPlotView.zoom > 1 ? 'grab' : 'default' }}>
+            <g transform={`translate(${65 + ertPlotView.x} ${30 + ertPlotView.y}) scale(${ertPlotView.zoom}) translate(-65 -30)`}>
+              <path d="M65 25V330H730" fill="none" stroke="#475569" strokeWidth="1.5" />
+              <text x="65" y="16" fontSize="12" fill="#334155">Depth (m)</text>
+              <text x="350" y="375" fontSize="12" fill="#334155">Distance along line (m)</text>
+              <text x="20" y="335" fontSize="11" fill="#64748b">0</text>
+              <text x="20" y="45" fontSize="11" fill="#64748b">{maxDepth}</text>
+              <text x="65" y="348" fontSize="11" fill="#64748b">{minX}</text>
+              <text x="700" y="348" fontSize="11" fill="#64748b">{maxX}</text>
+              {displayCells.map(cell => {
+                const x = 65 + ((cell.x - minX) / (maxX - minX || 1)) * 650;
+                const y = 30 + (cell.depth / maxDepth) * 295;
+                return <circle key={cell.key} cx={x} cy={y} r={selectedCell?.key === cell.key ? 11 : 8}
+                  fill={colourFor(cell.resistivity)} stroke={selectedCell?.key === cell.key ? '#0f172a' : '#ffffff'}
+                  strokeWidth="2" role="button" tabIndex="0"
+                  aria-label={cell.resistivity + ' ohm metres at distance ' + cell.x + ' metres and depth ' + cell.depth + ' metres'}
+                  onPointerDown={event => event.stopPropagation()}
+                  onClick={() => setSelectedCell(cell)}
+                  onKeyDown={event => (event.key === 'Enter' || event.key === ' ') && setSelectedCell(cell)} />
+              })}
+            </g>
           </svg>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', margin: '8px 0' }}>
             <span><span style={{ color: '#2563eb' }}>●</span> Lower resistivity</span>

@@ -32,3 +32,19 @@ test('geophysics page exposes evidence-led manual ERT geological interpretation'
   assert.match(editor, /manual interpretation overlay, not an ERT inversion/);
   assert.match(editor, /Record the basis for this interpretation/);
 });
+
+test('ERT imported point plot provides bounded zoom, background pan and accessible reset while retaining point selection', async () => {
+  const source = await readFile(new URL('../src/pages/GeophysicsPage.jsx', import.meta.url), 'utf8');
+  assert.match(source, /Zoom in ERT point plot/);
+  assert.match(source, /Zoom out ERT point plot/);
+  assert.match(source, /Reset view/);
+  assert.match(source, /Math\.max\(1, Math\.min\(4,/);
+  assert.match(source, /onPointerDown={startERTPlotPan}/);
+  assert.match(source, /onPointerMove={moveERTPlotPan}/);
+  assert.match(source, /onPointerUp={endERTPlotPan}/);
+  assert.match(source, /onPointerCancel={endERTPlotPan}/);
+  assert.match(source, /touchAction: 'none'/);
+  assert.match(source, /onPointerDown={event => event\.stopPropagation\(\)}/);
+  assert.match(source, /onClick={() => setSelectedCell\(cell\)}/);
+  assert.match(source, /drag the plot background to pan/i);
+});
