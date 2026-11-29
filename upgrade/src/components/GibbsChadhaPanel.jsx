@@ -1,8 +1,6 @@
 import { useRef, useState } from 'react';
 import { calculateChadhaCoordinates, calculateGibbsRatios, isGibbsTdsWithinDisplayRange } from '../engine/hydrochemistry.js';
 
-import { useRef, useState } from 'react';
-
 function useDiagramView(baseWidth, baseHeight) {
   const [view, setView] = useState({ x: 0, y: 0, zoom: 1 });
   const drag = useRef(null);
