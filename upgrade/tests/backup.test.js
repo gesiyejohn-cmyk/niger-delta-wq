@@ -213,3 +213,30 @@ test('failed replace restore rolls back cleared records when IndexedDB rejects a
     'the original sample must remain after the failed replacement transaction'
   );
 });
+
+
+test('failed merge restore rolls back earlier imported records and preserves existing data', async () => {
+  const db = await getDB();
+  await clearStores(db);
+  await db.put('samples', { id: 'sample-existing', sampleCode: 'LOCAL' });
+  const backup = {
+    format: BACKUP_FORMAT,
+    version: 1,
+    stores: {
+      samples: [
+        { id: 'sample-first-import', sampleCode: 'SHOULD ROLL BACK' },
+        { id: 'sample-invalid-clone', sampleCode: 'BAD', unsupported: () => 'not cloneable' }
+      ]
+    }
+  };
+
+  await assert.rejects(
+    restoreDatabaseBackup(backup, 'merge'),
+    /Restore was not completed/
+  );
+  assert.deepEqual(
+    await db.getAll('samples'),
+    [{ id: 'sample-existing', sampleCode: 'LOCAL' }],
+    'a failed merge must not leave a partially imported record or alter existing data'
+  );
+});
