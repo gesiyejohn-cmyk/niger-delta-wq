@@ -49,3 +49,20 @@ test('hydrochemistry page labels unmeasured ions and does not infer zero for mis
   assert.match(page, /Unmeasured/);
   assert.match(page, /Missing groups are not treated as zero/);
 });
+
+
+test('Gibbs cation, Gibbs anion and Chadha diagrams expose accessible zoom, pan and reset controls', () => {
+  const panel = readFileSync(new URL('../src/components/GibbsChadhaPanel.jsx', import.meta.url), 'utf8');
+  assert.match(panel, /useDiagramView\(610, 290\)/);
+  assert.match(panel, /useDiagramView\(610, 370\)/);
+  assert.equal((panel.match(/<DiagramNavigation/g) || []).length, 2);
+  assert.match(panel, /aria-label=\{['"]Zoom in on ['"] \+ label\}/);
+  assert.match(panel, /aria-label=\{['"]Zoom out on ['"] \+ label\}/);
+  assert.match(panel, /setPointerCapture\(event\.pointerId\)/);
+  assert.match(panel, /onPointerDown=\{navigation\.startPan\}/);
+  assert.match(panel, /onPointerMove=\{navigation\.movePan\}/);
+  assert.match(panel, /onPointerUp=\{navigation\.endPan\}/);
+  assert.match(panel, /onPointerCancel=\{navigation\.endPan\}/);
+  assert.match(panel, /touchAction: ['"]none['"]/);
+  assert.match(panel, /Math\.max\(1, Math\.min\(4, current\.zoom \* factor\)\)/);
+});
