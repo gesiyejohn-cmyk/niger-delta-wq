@@ -19,8 +19,10 @@ The IDW workspace includes **Load synthetic training example**. This loads the n
    - Maximum distance: **5000 m**
    - Grid rows: **20**
    - Grid columns: **20**
-5. Generate the grid and export the output CSV if required.
-6. Select **Use my saved samples** to return to the actual sample register dataset.
+5. Generate the grid and export the output CSV if required. The export filename starts with `ndwq-synthetic-training-idw-`; its metadata labels the source `synthetic_training_example` and states that the data are not field observations.
+6. Select **Use my saved samples** to return to the actual sample register dataset. Saved-sample exports are labelled `saved_sample_registry`; the app does not assume that saved records have independently verified field provenance.
+
+The exported grid CSV is a rectangular table with a metadata record and source/settings repeated on each cell row. Masked cells have blank interpolated values, not zero.
 
 The nine points lie in one UTM zone (zone 32N, EPSG:32632) and form a 3 × 3 rectangular sample layout. Cells outside the convex hull remain masked. The example is never silently added to the user's saved samples.
 

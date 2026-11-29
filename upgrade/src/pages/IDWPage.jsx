@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { listSamples } from '../storage/samples.js';
 import { decimalToUTM, getStandardUTMZone } from '../engine/coordinates.js';
 import { generateIDWGrid, isFiniteIDWMeasurement } from '../engine/idw.js';
+import { buildIDWGridCSV, getIDWGridExportFilename } from '../engine/idwExport.js';
 import { downloadText } from '../storage/export.js';
 import { IDW_DEMO_SAMPLES } from '../engine/idwDemoData.js';
 
 const FIELDS = [['tds','Total dissolved solids','mg/L'],['ec','Electrical conductivity','µS/cm'],['no3','Nitrate','mg/L'],['fe','Iron','mg/L'],['cl','Chloride','mg/L']];
-const cellCSV = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
 const isMeasuredFinite = isFiniteIDWMeasurement;
 
 export default function IDWPage() {
@@ -41,18 +41,32 @@ export default function IDWPage() {
     setError(''); setResult(null);
     try {
       if (prepared.points.length < 3) throw new Error(prepared.message || 'At least three spatially distributed measured samples are required.');
-      const grid = generateIDWGrid(prepared.points, { valueKey: 'value', power, neighbours, maxDistance, rows, columns });
-      setResult({ ...grid, zone: prepared.zone, epsg: prepared.epsg, parameter: field, sampleCount: prepared.points.length, synthetic: useDemo });
+      const settings = {
+        valueKey: 'value',
+        power: Number(power),
+        neighbours: Number(neighbours),
+        maxDistance: Number(maxDistance),
+        rows: Number(rows),
+        columns: Number(columns)
+      };
+      const grid = generateIDWGrid(prepared.points, settings);
+      setResult({
+        ...grid,
+        zone: prepared.zone,
+        epsg: prepared.epsg,
+        parameter: field,
+        sampleCount: prepared.points.length,
+        synthetic: useDemo,
+        power: settings.power,
+        neighbours: settings.neighbours,
+        maxDistance: settings.maxDistance
+      });
     } catch (e) { setError(e.message); }
   }
   function exportGrid() {
     if (!result) return;
-    const csv = [
-      ['parameter',result.parameter,'crs','EPSG:'+result.epsg,'method',result.method],
-      ['row','column','easting_m','northing_m','interpolated_value','status','neighbours_used'],
-      ...result.cells.map(c => [c.row,c.col,c.x,c.y,c.value ?? '',c.status,c.used])
-    ].map(row => row.map(cellCSV).join(',')).join('\r\n');
-    downloadText('ndwq-idw-' + result.parameter + '-EPSG' + result.epsg + '.csv', csv, 'text/csv;charset=utf-8');
+    const csv = buildIDWGridCSV(result);
+    downloadText(getIDWGridExportFilename(result), csv, 'text/csv;charset=utf-8');
   }
   const values = result?.cells.map(c => c.value).filter(v => Number.isFinite(v)) || [];
   const low = values.length ? Math.min(...values) : 0, high = values.length ? Math.max(...values) : 0;
@@ -68,13 +82,13 @@ export default function IDWPage() {
       {useDemo && <p className="notice" role="status"><strong>Synthetic training data only.</strong> Nine fabricated records are loaded in memory for this IDW demonstration. They are not saved to your sample register, backup or sync queue, and must not be treated as field observations.</p>}
       <div className="form-grid">
         <label>Parameter<select value={field} onChange={e=>{setField(e.target.value);setResult(null);}}>{FIELDS.map(([k,n,u])=><option key={k} value={k}>{n} ({u})</option>)}</select></label>
-        <label>IDW power<input type="number" min="0.1" step="0.1" value={power} onChange={e=>setPower(e.target.value)}/></label>
-        <label>Maximum neighbours<input type="number" min="1" step="1" value={neighbours} onChange={e=>setNeighbours(e.target.value)}/></label>
-        <label>Maximum distance (m)<input type="number" min="1" step="any" value={maxDistance} onChange={e=>setMaxDistance(e.target.value)}/></label>
-        <label>Grid rows<input type="number" min="2" step="1" value={rows} onChange={e=>setRows(e.target.value)}/></label>
-        <label>Grid columns<input type="number" min="2" step="1" value={columns} onChange={e=>setColumns(e.target.value)}/></label>
+        <label>IDW power<input type="number" min="0.1" step="0.1" value={power} onChange={e=>{setPower(e.target.value);setResult(null);}}/></label>
+        <label>Maximum neighbours<input type="number" min="1" step="1" value={neighbours} onChange={e=>{setNeighbours(e.target.value);setResult(null);}}/></label>
+        <label>Maximum distance (m)<input type="number" min="1" step="any" value={maxDistance} onChange={e=>{setMaxDistance(e.target.value);setResult(null);}}/></label>
+        <label>Grid rows<input type="number" min="2" step="1" value={rows} onChange={e=>{setRows(e.target.value);setResult(null);}}/></label>
+        <label>Grid columns<input type="number" min="2" step="1" value={columns} onChange={e=>{setColumns(e.target.value);setResult(null);}}/></label>
       </div>
-      <p className="muted">{useDemo ? 'Eligible synthetic training samples' : 'Eligible saved field samples'}: {prepared.points.length}. {prepared.message || ('Common projection: WGS84 / UTM zone '+prepared.zone+' (EPSG:'+prepared.epsg+').')}</p>
+      <p className="muted">{useDemo ? 'Eligible synthetic training samples' : 'Eligible saved samples'}: {prepared.points.length}. {prepared.message || ('Common projection: WGS84 / UTM zone '+prepared.zone+' (EPSG:'+prepared.epsg+').')}</p>
       <button type="button" className="primary" disabled={prepared.points.length < 3} onClick={calculate}>Generate IDW grid</button>
       {error && <p className="notice error" role="alert">{error}</p>}
       {result && <>
