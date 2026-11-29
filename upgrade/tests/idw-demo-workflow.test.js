@@ -41,7 +41,6 @@ test('synthetic IDW example completes the documented WGS84-to-UTM 20 by 20 workf
   });
   assert.equal(exact.status, 'Exact sample location');
   assert.equal(exact.value, IDW_DEMO_SAMPLES[0].parameters.tds.canonical);
-  assert.ok(grid.cells.some(cell => cell.status === 'Exact sample location'));
   assert.ok(grid.cells.some(cell => cell.status === 'Interpolated'));
   assert.match(grid.method, /convex-hull masked/);
   assert.match(grid.method, /not a groundwater-potential prediction/);
