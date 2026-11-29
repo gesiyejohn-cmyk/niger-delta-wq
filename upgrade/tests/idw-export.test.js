@@ -89,7 +89,7 @@ test('IDW CSV escapes spreadsheet formulas in string metadata', () => {
     .map(parseCSVLine);
   assert.equal(rows[1][4], "'=HYPERLINK(\"x\")");
   assert.equal(getIDWGridExportFilename({ ...baseResult, parameter: '../tds', synthetic: true }),
-    'ndwq-synthetic-training-idw-__tds-EPSG32632.csv');
+    'ndwq-synthetic-training-idw-___tds-EPSG32632.csv');
 });
 
 test('IDW CSV rejects missing calculated grids', () => {
