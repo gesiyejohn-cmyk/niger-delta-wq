@@ -41,3 +41,25 @@ test('KVM requirement is isolated to the Android CI job', () => {
   assert.match(androidJob, /Enable Android emulator hardware acceleration/);
   assert.match(androidJob, /\/dev\/kvm/);
 });
+
+test('Android CI validates the stable source identity and builds debug artifacts only', () => {
+  const androidStart = workflow.indexOf('\n  android:\n');
+  const windowsStart = workflow.indexOf('\n  windows-desktop:\n', androidStart);
+  const androidJob = workflow.slice(androidStart, windowsStart);
+
+  assert.match(androidJob, /id!==\"com\.nigerdeltawq\.mobile\"/);
+  assert.match(androidJob, /name!==\"Niger Delta WQ\"/);
+  assert.match(androidJob, /\.\/gradlew assembleDebug/);
+  assert.match(androidJob, /APK signing certificate \(debug build only\)/);
+  assert.match(androidJob, /debug-signed test APK, not an approved update/);
+  assert.doesNotMatch(androidJob, /assembleRelease|signingConfig|NDWQ_RELEASE_KEY|ANDROID_KEYSTORE/,
+    'CI must not silently create or imply a production-signed release APK');
+});
+
+test('Android side-by-side preview must use a distinct package ID', () => {
+  const androidStart = workflow.indexOf('\n  android:\n');
+  const windowsStart = workflow.indexOf('\n  windows-desktop:\n', androidStart);
+  const androidJob = workflow.slice(androidStart, windowsStart);
+  assert.match(androidJob, /applicationIdSuffix "\.preview2"/);
+  assert.match(androidJob, /com\.nigerdeltawq\.mobile\.preview2/);
+});
