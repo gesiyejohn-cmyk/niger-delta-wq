@@ -291,3 +291,51 @@ test('legacy VES interpretation conflict aborts migration without overwriting ei
     await deleteDB(databaseName);
   }
 });
+
+
+test('version 1 database upgrade creates current stores and indexes without replacing legacy sample data', async () => {
+  const databaseName = 'niger-delta-wq-v1-upgrade-regression';
+  await deleteDB(databaseName);
+  let legacyDb;
+  let upgradedDb;
+  try {
+    legacyDb = await openDB(databaseName, 1, {
+      upgrade(database) {
+        database.createObjectStore('samples', { keyPath: 'id' });
+      }
+    });
+    const legacySample = {
+      id: 'v1-sample',
+      sampleCode: 'GW-V1-01',
+      latitude: null,
+      longitude: null,
+      measurements: { pH: 6.8, nitrate: null }
+    };
+    await legacyDb.put('samples', legacySample);
+    legacyDb.close();
+    legacyDb = undefined;
+
+    upgradedDb = await openDB(databaseName, DATABASE_VERSION, { upgrade: upgradeDatabase });
+    assert.equal(upgradedDb.version, DATABASE_VERSION);
+    const expectedStores = [
+      'samples', 'settings', 'syncQueue', 'ves', 'vesInterpretations',
+      'ert', 'ertSource', 'ertFieldReadings', 'ertInterpretations',
+      'vulnerability', 'wqiAssessments'
+    ];
+    for (const name of expectedStores) {
+      assert.equal(upgradedDb.objectStoreNames.contains(name), true, 'current store created or retained: ' + name);
+    }
+    assert.deepEqual(await upgradedDb.get('samples', legacySample.id), legacySample);
+    const sampleStore = upgradedDb.transaction('samples', 'readonly').store;
+    assert.equal(sampleStore.indexNames.contains('byCode'), true);
+    assert.equal(sampleStore.indexNames.contains('byDate'), true);
+    assert.equal(sampleStore.index('byCode').keyPath, 'sampleCode');
+    assert.equal(sampleStore.index('byDate').keyPath, 'collectionDate');
+    assert.equal(await upgradedDb.get('settings', 'missing-setting'), undefined);
+    assert.deepEqual(await upgradedDb.getAll('syncQueue'), []);
+  } finally {
+    legacyDb?.close();
+    upgradedDb?.close();
+    await deleteDB(databaseName);
+  }
+});
