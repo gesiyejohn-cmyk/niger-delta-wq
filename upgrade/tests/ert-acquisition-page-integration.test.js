@@ -45,6 +45,6 @@ test('ERT imported point plot provides bounded zoom, background pan and accessib
   assert.match(source, /onPointerCancel={endERTPlotPan}/);
   assert.match(source, /touchAction: 'none'/);
   assert.match(source, /onPointerDown={event => event\.stopPropagation\(\)}/);
-  assert.match(source, /onClick={() => setSelectedCell\(cell\)}/);
+  assert.ok(source.includes('onClick={() => setSelectedCell(cell)}'));
   assert.match(source, /drag the plot background to pan/i);
 });
