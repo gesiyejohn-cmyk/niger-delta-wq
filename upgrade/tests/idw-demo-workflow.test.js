@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { IDW_DEMO_SAMPLES } from '../src/engine/idwDemoData.js';
 import { decimalToUTM, getStandardUTMZone } from '../src/engine/coordinates.js';
-import { generateIDWGrid } from '../src/engine/idw.js';
+import { generateIDWGrid, idwInterpolate } from '../src/engine/idw.js';
 
 test('synthetic IDW example completes the documented WGS84-to-UTM 20 by 20 workflow', () => {
   const zones = new Set(IDW_DEMO_SAMPLES.map(sample =>
@@ -32,8 +32,15 @@ test('synthetic IDW example completes the documented WGS84-to-UTM 20 by 20 workf
   assert.equal(grid.rows, 20);
   assert.equal(grid.columns, 20);
   assert.equal(grid.cells.length, 400);
-  assert.ok(grid.cells.every(cell => Number.isFinite(cell.value)),
-    'all cells in the rectangular sample hull should have finite TDS estimates at the documented search distance');
+  assert.ok(grid.cells.some(cell => Number.isFinite(cell.value)),
+    'the synthetic sample hull should contain interpolated TDS estimates');
+  assert.ok(grid.cells.some(cell => cell.value === null && cell.status === 'Outside sample convex hull'),
+    'grid cells outside the projected sample convex hull should remain masked');
+  const exact = idwInterpolate(projected, projected[0], {
+    valueKey: 'value', power: 2, neighbours: 8, maxDistance: 5000
+  });
+  assert.equal(exact.status, 'Exact sample location');
+  assert.equal(exact.value, IDW_DEMO_SAMPLES[0].parameters.tds.canonical);
   assert.ok(grid.cells.some(cell => cell.status === 'Exact sample location'));
   assert.ok(grid.cells.some(cell => cell.status === 'Interpolated'));
   assert.match(grid.method, /convex-hull masked/);
