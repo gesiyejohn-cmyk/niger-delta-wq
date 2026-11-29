@@ -736,3 +736,33 @@ The focused migration regression constructs a version 7 IndexedDB database and v
 This is same-commit automated CI and emulator evidence only. Physical Android testing, safe backup/restore against the user's actual phone data, production signing/update compatibility, Windows physical installation/runtime, public web deployment/browser acceptance and scientific field validation remain outstanding. Do not uninstall, clear data or install a debug APK over an existing phone installation.
 
 PR #2 remains open, draft and unmerged. PR #6 remains unmerged. No production signing, deployment or public release was performed.
+
+
+## Latest exact-head IDW export and platform verification — 29 November 2026
+
+Branch `ndwq-coordinate-system-upgrade`, commit `6268eaf1b5e7169d2a0deba242c124ea7feaa38f`, completed [workflow run #46264250433](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46264250433). The run head SHA exactly matches the branch head and all three required jobs passed.
+
+- `web-and-tests`: **296 tests passed, 0 failed**; Vite production web build and artifact upload passed.
+- `android`: original package identity verified as `com.nigerdeltawq.mobile`, label `Niger Delta WQ`, versionCode `1`, versionName `1.0`; API 35 CI emulator booted, installed and launched the original-identity APK. The app process and resumed activity `com.nigerdeltawq.mobile/.MainActivity` were observed. A separate `com.nigerdeltawq.mobile.preview2` APK also passed the emulator install/launch smoke test.
+- Android signing certificate SHA-256 fingerprint: `305766f037dff466287974a6194c174e00f119a26fc185cd133957e5b15c0342`. This is the CI debug certificate, not a persistent production signing key and not evidence of compatibility with an existing phone installation.
+- `windows-desktop`: NSIS installer generated and uploaded. The build log explicitly reports that no code-signing certificate is configured and signing is skipped.
+
+Artifacts are uploaded ZIP archives; the sizes and SHA-256 values below describe those archives:
+
+- Web `ndwq-integrated-web`: ID `15311610920`, **341,662 bytes**, SHA-256 `a8fe460e7c362a454026dee48480ba767ecf4a4aa6f86eea16c8e328c15ee3b9`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46264250433/artifacts/15311610920); expires **13 December 2026 at 12:49:38 UTC**.
+- Android `ndwq-integrated-android-debug-apk`: ID `15311268934`, **8,173,821 bytes**, SHA-256 `35857df3209972c1739e1e5e4fdb2be36e47c434921f436bcb129aa57fc5d2a1`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46264250433/artifacts/15311268934); expires **13 December 2026 at 12:53:42 UTC**.
+- Windows `ndwq-integrated-windows-desktop`: ID `15311228558`, **95,616,803 bytes**, SHA-256 `2017e1ec1e7579e3a1010828e59feeb6f7eddfb31812ae8c9b6492f86a70a7f7`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46264250433/artifacts/15311228558); expires **13 December 2026 at 12:51:20 UTC**.
+
+### IDW export integrity change
+
+The IDW grid CSV now carries a rectangular, machine-readable provenance table. It records whether the source was the in-memory `synthetic_training_example` or the saved sample registry, explicitly labels synthetic values as **not field observations**, and records sample count, parameter, CRS, method, power, neighbour limit, search distance and grid dimensions. Dataset source and settings are repeated on each cell row. Export filenames distinguish synthetic training output from saved-registry output. Saved records are not automatically described as verified field observations. Masked cell values remain blank, never zero; formula-like text metadata is neutralized for spreadsheet use. Changing IDW settings clears a previously calculated grid so an export cannot silently retain stale settings.
+
+Two intermediate regression-test attempts exposed and corrected a regular-expression escaping error and an expected sanitized filename mismatch. The final exact-head run above passed all 296 tests.
+
+### Release boundary
+
+This is same-commit automated CI and emulator evidence only. It does not establish physical Android visual/workflow acceptance, production Android signing or update compatibility, backup/restore on the user's populated phone, physical Windows installation/runtime, public web deployment/browser acceptance, or independent scientific/field-data sign-off. Do not uninstall, clear data or install any debug APK over an existing phone installation.
+
+The specifically requested historical [run #43762079209](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/43762079209) completed with an Android emulator-runner failure before the APK install/start commands; no Android artifact was uploaded by that run. Later custom bounded-emulator workflow runs #46201138880 and #46264250433 passed the original-identity and preview launch checks. This later evidence supersedes the failed historical runner attempt but remains CI emulator evidence, not physical-device acceptance.
+
+PR #2 remains open, draft and unmerged. No production signing, public deployment or release was performed.
