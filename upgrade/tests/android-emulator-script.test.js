@@ -42,7 +42,7 @@ test('KVM requirement is isolated to the Android CI job', () => {
   assert.match(androidJob, /\/dev\/kvm/);
 });
 
-test('Android CI validates the stable source identity and builds debug artifacts only', () => {
+test('Android CI validates stable identity and gates release signing on private secrets', () => {
   const androidStart = workflow.indexOf('\n  android:\n');
   const windowsStart = workflow.indexOf('\n  windows-desktop:\n', androidStart);
   const androidJob = workflow.slice(androidStart, windowsStart);
@@ -52,8 +52,14 @@ test('Android CI validates the stable source identity and builds debug artifacts
   assert.match(androidJob, /\.\/gradlew assembleDebug/);
   assert.match(androidJob, /APK signing certificate \(debug build only\)/);
   assert.match(androidJob, /debug-signed test APK, not an approved update/);
-  assert.doesNotMatch(androidJob, /assembleRelease|signingConfig|NDWQ_RELEASE_KEY|ANDROID_KEYSTORE/,
-    'CI must not silently create or imply a production-signed release APK');
+  assert.match(androidJob, /NDWQ_RELEASE_KEYSTORE_BASE64/);
+  assert.match(androidJob, /NDWQ_RELEASE_KEYSTORE_PASSWORD/);
+  assert.match(androidJob, /NDWQ_RELEASE_KEY_ALIAS/);
+  assert.match(androidJob, /NDWQ_RELEASE_KEY_PASSWORD/);
+  assert.match(androidJob, /steps\.release-signing\.outputs\.configured == 'true'/);
+  assert.match(androidJob, /assembleRelease/);
+  assert.match(androidJob, /ndwq-integrated-android-release\.apk/);
+  assert.match(androidJob, /ndwq-integrated-android-debug-apk/);
 });
 
 test('Android side-by-side preview must use a distinct package ID', () => {
