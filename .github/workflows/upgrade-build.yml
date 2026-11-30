@@ -142,6 +142,41 @@ jobs:
             echo "Gradle build attempt $attempt failed; retrying in $delay seconds."
             sleep "$delay"
           done
+      - name: Prepare optional Android release signing
+        id: release-signing
+        working-directory: source/niger-delta-wq/android
+        env:
+          NDWQ_RELEASE_KEYSTORE_BASE64: ${{ secrets.NDWQ_RELEASE_KEYSTORE_BASE64 }}
+          NDWQ_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.NDWQ_RELEASE_KEYSTORE_PASSWORD }}
+          NDWQ_RELEASE_KEY_ALIAS: ${{ secrets.NDWQ_RELEASE_KEY_ALIAS }}
+          NDWQ_RELEASE_KEY_PASSWORD: ${{ secrets.NDWQ_RELEASE_KEY_PASSWORD }}
+        run: node ../../../upgrade/scripts/prepare-android-release-signing.mjs ndwq-release-signing
+      - name: Build signed Android release APK when private signing material is configured
+        if: steps.release-signing.outputs.configured == 'true'
+        working-directory: source/niger-delta-wq/android
+        env:
+          NDWQ_RELEASE_KEYSTORE_PATH: ${{ github.workspace }}/source/niger-delta-wq/android/ndwq-release-signing/ndwq-release-upload.keystore
+          NDWQ_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.NDWQ_RELEASE_KEYSTORE_PASSWORD }}
+          NDWQ_RELEASE_KEY_ALIAS: ${{ secrets.NDWQ_RELEASE_KEY_ALIAS }}
+          NDWQ_RELEASE_KEY_PASSWORD: ${{ secrets.NDWQ_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew -I ndwq-release-signing/ndwq-release-signing.init.gradle assembleRelease
+          RELEASE_APK="app/build/outputs/apk/release/app-release.apk"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner -print | sort -V | tail -n 1)"
+          test -s "$RELEASE_APK"
+          "$APKSIGNER" verify --verbose --print-certs "$RELEASE_APK"
+          mkdir -p ndwq-artifacts
+          cp "$RELEASE_APK" ndwq-artifacts/ndwq-integrated-android-release.apk
+          {
+            echo "NDWQ signed Android release APK"
+            echo "Application ID: com.nigerdeltawq.mobile"
+            echo "Signing certificate:"
+            "$APKSIGNER" verify --verbose --print-certs ndwq-artifacts/ndwq-integrated-android-release.apk
+            echo "APK SHA-256:"
+            sha256sum ndwq-artifacts/ndwq-integrated-android-release.apk
+          } > ndwq-artifacts/ndwq-release-build-metadata.txt
       - name: Record Android APK identity and signing certificate
         working-directory: source/niger-delta-wq/android
         shell: bash
