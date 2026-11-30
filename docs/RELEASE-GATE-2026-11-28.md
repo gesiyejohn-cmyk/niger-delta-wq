@@ -101,3 +101,18 @@ Release is **blocked** until the mandatory checks above are completed and their 
 - These are CI artifacts. Debug signing is not production signing; emulator launch is not physical-device acceptance; Windows installer generation is not workstation acceptance; the web artifact is not a public deployment.
 - Pull requests #2 and #6 remain open drafts and unmerged.
 - Mandatory release blockers remain in force: persistent Android release signing/update compatibility, physical-device acceptance, populated-device backup/restore and legacy migration acceptance, independent scientific/reference-data acceptance, Windows workstation acceptance, and web deployment. Do not request another APK installation before the integrated candidate passes data-safety, signing and physical-device gates.
+
+## Latest exact-head cross-platform verification — 30 November 2026
+
+- Candidate branch: `ndwq-coordinate-system-upgrade`; exact head commit: `f8e8f99256553cc6f8b316668da264fd2e6c2d63` (commit message: "docs: record latest exact-head cross-platform CI evidence").
+- [GitHub Actions run #46414724567](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46414724567) completed with **success** on this exact commit. PR [#2](https://github.com/gesiyejohn-cmyk/niger-delta-wq/pull/2) remains open, draft and unmerged.
+- Web/scientific tests: **306 passed, 0 failed**; Vite production build passed.
+- Android: original-identity debug APK built with package `com.nigerdeltawq.mobile`, label `Niger Delta WQ`, versionCode `1`, versionName `1.0`. API 35 emulator install returned `Success`; launcher `com.nigerdeltawq.mobile/.MainActivity` started and was observed as the resumed activity. The CI-generated debug certificate SHA-256 fingerprint is `47eb0a1eb02db674d4debd1dbcd1298fe47be0c8cbaafda98eee9eaef6167bac`. The isolated preview APK with package `com.nigerdeltawq.mobile.preview2` also installed and launched in the emulator.
+- Windows: NSIS installer `Niger-Delta-WQ-Setup-1.0.0.exe` built and uploaded. Electron Builder explicitly reported that no code-signing certificate was configured and signing was skipped.
+- Uploaded artifacts (archive sizes and SHA-256 digests; all expire 14 December 2026):
+  - Web `ndwq-integrated-web`, ID `15376232380`, 342,352 bytes; SHA-256 `642f58743f8bb4a15c04018675bbb249435afae6be419daae813f774b6f72817`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46414724567/artifacts/15376232380).
+  - Android `ndwq-integrated-android-debug-apk`, ID `15376311147`, 8,175,538 bytes; SHA-256 `6e26a7f56192ff03f5dd1bee5ceb4026fec12f61691d79d52691cc5d4808d0ae`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46414724567/artifacts/15376311147).
+  - Windows `ndwq-integrated-windows-desktop`, ID `15375339137`, 95,617,498 bytes; SHA-256 `7d716de46a592ce81f76853b1cb66eca66a4a8d995a77b5f1149dee75645caee`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46414724567/artifacts/15375339137).
+- This is a successful **CI build and emulator smoke test**, not production release approval. The Android artifact is debug-signed and must not be installed over the user's existing app; persistent release-key custody and update-signature compatibility remain unverified. Do not uninstall or clear existing app data. Physical Android acceptance and populated-device backup/restore remain open. Windows installer signing and real-machine install/runtime acceptance remain open. Web deployment and browser acceptance remain open. Scientific method/reference-data review and sign-off remain open.
+- No Android release signing key, Windows signing certificate, deployment target or credentials were created or changed during this verification.
+
