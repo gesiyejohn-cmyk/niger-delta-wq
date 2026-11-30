@@ -763,7 +763,7 @@ Two intermediate regression-test attempts exposed and corrected a regular-expres
 
 This is same-commit automated CI and emulator evidence only. It does not establish physical Android visual/workflow acceptance, production Android signing or update compatibility, backup/restore on the user's populated phone, physical Windows installation/runtime, public web deployment/browser acceptance, or independent scientific/field-data sign-off. Do not uninstall, clear data or install any debug APK over an existing phone installation.
 
-The specifically requested historical [run #43762079209](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/43762079209) completed with an Android emulator-runner failure before the APK install/start commands; no Android artifact was uploaded by that run. Later custom bounded-emulator workflow runs #46201138880 and #46264250433 passed the original-identity and preview launch checks. This later evidence supersedes the failed historical runner attempt but remains CI emulator evidence, not physical-device acceptance.
+The specifically requested historical [run #43762079209](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/43762079209) is complete: its web/tests and Windows jobs passed, but Android failed in the emulator launch step before `adb install` or `am start`. The emulator settings service returned `Broken pipe (32)` and ADB exited with code 224; the Android artifact-upload step was skipped and the run contains no artifacts. Later bounded API 35 emulator checks, including the exact-head run #46322498836 below, pass. This historical failure is superseded for CI smoke-test purposes, but it remains evidence of an older runner failure—not physical-device acceptance.
 
 PR #2 remains open, draft and unmerged. No production signing, public deployment or release was performed.
 
@@ -879,3 +879,27 @@ Artifacts (GitHub archive metadata):
 This is a completed automated three-platform CI milestone on one exact commit. It does not establish a production release: the Android APK is CI debug-signed, production signing-key continuity and compatibility with existing phone installations are unverified, the Windows installer is unsigned, and no physical-device testing has been performed. Real-device backup/restore, physical Android acceptance, physical Windows installation/runtime, accessible web deployment/browser acceptance, and scientific field validation remain open. Do not uninstall, clear app data, or install over existing phone copies before backup and signing/update compatibility are established.
 
 PR #2 remains open, draft and unmerged. PR #6 remains open, draft and unmerged. No merge, production signing, public deployment, or release was performed.
+
+
+## Completed exact-head three-platform CI evidence — 29 November 2026 (run #46322498836)
+
+Branch `ndwq-coordinate-system-upgrade`, commit `c8562c05204797021f5f922e2fe4a9fb69ffe02f` (`docs: record exact-head three-platform CI milestone`), completed [workflow run #46322498836](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46322498836) successfully. The workflow head matched the branch head. All three required jobs completed with conclusion **success**:
+
+- `web-and-tests`: **306 tests passed, 0 failed**; the Vite production build and web artifact upload passed.
+- `android`: original-identity debug APK built; package/signing metadata recorded; API 35 emulator installed the APK successfully and observed the resumed `com.nigerdeltawq.mobile/.MainActivity`. A separate `com.nigerdeltawq.mobile.preview2` debug APK was built, installed and observed as resumed on the same CI emulator.
+- `windows-desktop`: NSIS installer `Niger-Delta-WQ-Setup-1.0.0.exe` generated and uploaded. The build log explicitly says no code-signing certificate is configured and signing is skipped.
+
+Android build evidence:
+- Original APK: package `com.nigerdeltawq.mobile`; label `Niger Delta WQ`; versionCode `1`; versionName `1.0`; launcher `com.nigerdeltawq.mobile.MainActivity`.
+- Original debug APK SHA-256: `2e065b4b88280e4acac09a80a62b42c9942ec81dce7bdd7be0b1a7ba0a763129`.
+- CI debug signing certificate SHA-256: `afe26b0154b03105bfe923e49498db64b1ac48ce565b50355d5df16387358692`. This is a generated debug certificate, not a persistent production signing key and not proof of compatibility with any existing phone installation.
+- Side-by-side preview package: `com.nigerdeltawq.mobile.preview2`; APK SHA-256: `b6571775726b63071bdd34e1376dda10b3e34b2a02408da5920a9ee02ce6933a`. It uses the same CI debug certificate and is not a production build.
+
+Artifacts (GitHub ZIP archive sizes and archive SHA-256; sizes are not the uncompressed APK/installer sizes):
+- Web `ndwq-integrated-web`: ID `15334995622`, **342,352 bytes**, SHA-256 `eee65152b69bedfdaaee4ef03345c93e1488e462e2c4c286f73495fef6b284a7`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46322498836/artifacts/15334995622); expires **13 December 2026 at 23:17:46 UTC**.
+- Android `ndwq-integrated-android-debug-apk`: ID `15334472257`, **8,175,538 bytes**, SHA-256 `df4aa8ded71b2bec45812d5caaaad5946155ee13804a6f48d8c2017ec470c8ae`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46322498836/artifacts/15334472257); expires **13 December 2026 at 23:21:14 UTC**.
+- Windows `ndwq-integrated-windows-desktop`: ID `15334466993`, **95,617,505 bytes**, SHA-256 `0421c743c3a8ac2c02bec9930b3c6c013fe9c4ebee16fe5e2f64ff97d40ba15d`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46322498836/artifacts/15334466993); expires **13 December 2026 at 23:19:37 UTC**.
+
+This verifies a same-commit automated web/science test, Android debug build plus API 35 emulator launch, and Windows installer build. It does **not** establish a production release: the Android APK is debug-signed, the Windows installer is unsigned, and no physical Android/Windows installation or runtime acceptance has occurred. Persistent Android signing-key continuity and update compatibility, backup/restore against the user's existing phone data, physical Android visual/workflow acceptance, physical Windows installation/runtime, accessible web deployment/browser acceptance, and scientific field validation remain open. Do not uninstall, clear data or install any APK over an existing phone installation before backup and signing/update compatibility are established.
+
+PR #2 remains open, draft and unmerged. No production signing, public deployment, merge or release was performed.
