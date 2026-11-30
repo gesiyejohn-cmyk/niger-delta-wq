@@ -123,6 +123,12 @@ jobs:
           # This remains a debug-signed test APK, not an approved update for user devices.
           npx cap add android
           npx cap sync android
+      - name: Set explicit Android application version
+        working-directory: source/niger-delta-wq
+        env:
+          NDWQ_ANDROID_VERSION_CODE: "2"
+          NDWQ_ANDROID_VERSION_NAME: "1.0.1"
+        run: node ../../../upgrade/scripts/set-android-version.mjs android/app/build.gradle
       - name: Build debug APK
         working-directory: source/niger-delta-wq/android
         run: |

@@ -982,3 +982,10 @@ The latest branch head remains `e87e37cbc2b519d22d3c2437027c40fa64d92199`. Pull 
 The Android release build step was **skipped**, not passed: no Android release keystore secrets are configured. The successful emulator check establishes automated install/launcher activity only; it is not physical-phone acceptance. The Windows result establishes installer generation only, not installation/runtime on a physical Windows computer. Web artifact generation does not establish deployment to an accessible production URL.
 
 **Release gate status after this run:** cross-platform CI build/test gates passed on one commit; permanent Android signing and signed-release verification remain blocked on an authorized keystore; physical Android acceptance, Windows installation/runtime acceptance, web deployment/browser acceptance, real-device backup/restore verification and scientific review/sign-off remain outstanding. Do not install this debug artifact on the user's phone or uninstall/clear existing app data as a shortcut.
+
+
+## Android version-code progression — release preparation
+
+The generated Capacitor Android project is now assigned an explicit application version immediately after `cap add android` / `cap sync android` and before any APK build. The next candidate build uses **versionCode 2** and **versionName 1.0.1**, advancing from the previously observed CI package metadata (versionCode 1, versionName 1.0) while retaining application ID `com.nigerdeltawq.mobile`. A regression-tested script validates both values and refuses ambiguous generated Gradle configuration rather than guessing. The separate preview build inherits the same version metadata and changes only its application ID suffix.
+
+This is build-version preparation, not proof of update compatibility. It does not configure or establish a persistent Android signing identity. No signed release can be produced until an authorized, persistent keystore is configured and the release APK is verified. Do not install this debug build over existing phone installations; first establish signer continuity or plan a backed-up clean install, and verify restore/migration on a physical device.
