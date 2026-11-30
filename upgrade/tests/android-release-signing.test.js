@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { prepareAndroidReleaseSigning } from '../scripts/prepare-android-release-signing.mjs';
+import { prepareAndroidReleaseSigning } from '../../../upgrade/scripts/prepare-android-release-signing.mjs';
 
 const validSecrets = () => ({
   NDWQ_RELEASE_KEYSTORE_BASE64: Buffer.alloc(512, 7).toString('base64'),
