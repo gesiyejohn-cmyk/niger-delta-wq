@@ -128,7 +128,7 @@ jobs:
         env:
           NDWQ_ANDROID_VERSION_CODE: "2"
           NDWQ_ANDROID_VERSION_NAME: "1.0.1"
-        run: node ../../../upgrade/scripts/set-android-version.mjs android/app/build.gradle
+        run: node ../../upgrade/scripts/set-android-version.mjs android/app/build.gradle
       - name: Build debug APK
         working-directory: source/niger-delta-wq/android
         run: |
