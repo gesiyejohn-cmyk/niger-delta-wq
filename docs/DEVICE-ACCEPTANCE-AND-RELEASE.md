@@ -16,6 +16,8 @@ The coordinate-system branch head for this run is `dc5657ed83fbb04720ff55e357568
 
 **Release boundary:** the optional signed-release step was skipped because no private release-signing secrets were configured. The Android artifact is a CI debug/preview package, not a production-signed release. This run does not prove signing compatibility with any app installed on a physical phone, physical-device acceptance, backup/restore against the user's actual data, Windows installation/runtime on a real PC, or web deployment to a public URL. Do not uninstall existing apps, clear app data, or install this debug APK as an update. Preserve these temporary artifacts before their stated expiry if they are needed for engineering inspection.
 
+**Release signing setup:** The private-keystore creation, secure backup, GitHub Actions secret names, and signed-build verification procedure is documented in [ANDROID-RELEASE-SIGNING-SETUP.md](ANDROID-RELEASE-SIGNING-SETUP.md). Do not share keystore material or passwords in chat, and do not install the debug APK as a production update.
+
 ## 1. Test record
 
 | Field | Record |
