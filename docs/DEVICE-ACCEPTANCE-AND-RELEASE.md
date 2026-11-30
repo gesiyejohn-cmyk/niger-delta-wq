@@ -969,3 +969,16 @@ This is completed same-commit automated web/test, Android build plus CI-emulator
 
 PR #2 remains open, draft and unmerged.
 
+### Latest cross-platform CI evidence — 1 December 2026
+
+The latest branch head remains `e87e37cbc2b519d22d3c2437027c40fa64d92199`. Pull request [#2](https://github.com/gesiyejohn-cmyk/niger-delta-wq/pull/2) remains **open, draft and unmerged**.
+
+[Run 46532635263](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46532635263) completed successfully on that exact commit. All three required jobs passed:
+
+- `web-and-tests`: scientific/geophysics test step, web production build and web artifact upload all passed. Artifact `ndwq-integrated-web`, ID `15432208046`, 342,352 bytes (uploaded archive), SHA-256 `854f55f64b7c353b3f4ac64c291cacdb4236616061ebedd40f1132f0f069e778`; expires 14 December 2026 at 23:01:18 UTC.
+- `android`: debug APK build passed; optional release-signing preparation passed in the no-secrets state; API 35 emulator install/launch of the original application identity passed; isolated side-by-side preview APK build passed; artifact upload passed. Artifact `ndwq-integrated-android-debug-apk`, ID `15431208623`, 8,175,525 bytes (uploaded archive), SHA-256 `1937386baf71e0e43ebcc7723cd63acd285432a09c35f348adf2057edd44e219`; expires 14 December 2026 at 23:05:08 UTC. This archive is a debug/preview build artifact, not a signed production release.
+- `windows-desktop`: NSIS installer build and artifact upload passed. Artifact `ndwq-integrated-windows-desktop`, ID `15431933640`, 95,617,594 bytes (uploaded archive), SHA-256 `5cf4c2ed2eee798043e16e884a1f1287b6cae35d579e3b3129ae595dd9901cf3`; expires 14 December 2026 at 23:02:41 UTC.
+
+The Android release build step was **skipped**, not passed: no Android release keystore secrets are configured. The successful emulator check establishes automated install/launcher activity only; it is not physical-phone acceptance. The Windows result establishes installer generation only, not installation/runtime on a physical Windows computer. Web artifact generation does not establish deployment to an accessible production URL.
+
+**Release gate status after this run:** cross-platform CI build/test gates passed on one commit; permanent Android signing and signed-release verification remain blocked on an authorized keystore; physical Android acceptance, Windows installation/runtime acceptance, web deployment/browser acceptance, real-device backup/restore verification and scientific review/sign-off remain outstanding. Do not install this debug artifact on the user's phone or uninstall/clear existing app data as a shortcut.
