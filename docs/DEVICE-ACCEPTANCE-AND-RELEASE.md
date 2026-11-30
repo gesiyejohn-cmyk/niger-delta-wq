@@ -4,6 +4,18 @@
 
 **Important:** Automated CI success is not the same as physical-device acceptance or release approval. Complete the relevant sections on the actual target devices. Record every failure and attach evidence before signing off.
 
+## Latest superseding CI evidence — commit dc5657e (run 46535305089)
+
+The coordinate-system branch head for this run is `dc5657ed83fbb04720ff55e357568ae08752987f`. Pull request [#2](https://github.com/gesiyejohn-cmyk/niger-delta-wq/pull/2) remains **open, draft and unmerged**.
+
+[Run 46535305089](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46535305089) completed successfully on this exact commit. All three required CI jobs passed:
+
+- `web-and-tests`: scientific/geophysics test command and web production build passed; web artifact `ndwq-integrated-web`, ID `15433389928`, 342,352 bytes; [artifact](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46535305089/artifacts/15433389928), expires 14 December 2026 at 23:18:24 UTC.
+- `android`: Android API 35 SDK/emulator setup, app build, explicit version-setting, debug APK build, APK package/version metadata assertion, debug certificate inspection, emulator installation/launch for the original application identity, side-by-side preview APK build, and artifact upload all passed. The packaged original-identity APK was verified as application ID `com.nigerdeltawq.mobile`, versionCode `2`, versionName `1.0.1`. Artifact `ndwq-integrated-android-debug-apk`, ID `15434665591`, 8,175,532 bytes; [artifact](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46535305089/artifacts/15434665591), expires 14 December 2026 at 23:22:14 UTC.
+- `windows-desktop`: installer build and artifact upload passed. Artifact `ndwq-integrated-windows-desktop`, ID `15434505468`, 95,617,505 bytes; [artifact](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46535305089/artifacts/15434505468), expires 14 December 2026 at 23:20:14 UTC.
+
+**Release boundary:** the optional signed-release step was skipped because no private release-signing secrets were configured. The Android artifact is a CI debug/preview package, not a production-signed release. This run does not prove signing compatibility with any app installed on a physical phone, physical-device acceptance, backup/restore against the user's actual data, Windows installation/runtime on a real PC, or web deployment to a public URL. Do not uninstall existing apps, clear app data, or install this debug APK as an update. Preserve these temporary artifacts before their stated expiry if they are needed for engineering inspection.
+
 ## 1. Test record
 
 | Field | Record |
