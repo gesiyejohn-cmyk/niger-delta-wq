@@ -53,3 +53,11 @@ test('ambiguous generated Gradle configuration is left unchanged', (t) => {
   assert.throws(() => setAndroidVersion(file, validEnv()), /exactly one versionCode/);
   assert.equal(fs.readFileSync(file, 'utf8'), before);
 });
+
+test('Android version configuration is idempotent on the generated Gradle file', (t) => {
+  const file = withGradle(t);
+  setAndroidVersion(file, validEnv());
+  const once = fs.readFileSync(file, 'utf8');
+  setAndroidVersion(file, validEnv());
+  assert.equal(fs.readFileSync(file, 'utf8'), once);
+});

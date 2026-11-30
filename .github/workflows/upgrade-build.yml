@@ -195,16 +195,25 @@ jobs:
           test -s "$APK"
           test -x "$APKSIGNER"
           test -x "$AAPT"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          EXPECTED_PACKAGE="package: name='com.nigerdeltawq.mobile' versionCode='2' versionName='1.0.1'"
+          if ! grep -Fq "$EXPECTED_PACKAGE" <<< "$BADGING"; then
+            echo "APK package/version metadata did not match the expected application identity."
+            grep -E "^(package:|application-label:|launchable-activity:)" <<< "$BADGING" || true
+            exit 1
+          fi
           {
             echo "NDWQ Android debug build identity"
             echo "Application ID: com.nigerdeltawq.mobile"
             echo "Application label: Niger Delta WQ"
+            echo "Expected versionCode: 2"
+            echo "Expected versionName: 1.0.1"
             echo
             echo "APK SHA-256:"
             sha256sum "$APK"
             echo
             echo "Package metadata:"
-            "$AAPT" dump badging "$APK" | grep -E "^(package:|application-label:|launchable-activity:)"
+            grep -E "^(package:|application-label:|launchable-activity:)" <<< "$BADGING"
             echo
             echo "APK signing certificate (debug build only):"
             "$APKSIGNER" verify --verbose --print-certs "$APK"
