@@ -172,12 +172,38 @@ jobs:
           RELEASE_APK="app/build/outputs/apk/release/app-release.apk"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner -print | sort -V | tail -n 1)"
           test -s "$RELEASE_APK"
+          DEBUG_APK="app/build/outputs/apk/debug/app-debug.apk"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt -print | sort -V | tail -n 1)"
+          test -s "$DEBUG_APK"
+          test -x "$AAPT"
+          DEBUG_BADGING="$("$AAPT" dump badging "$DEBUG_APK")"
+          RELEASE_BADGING="$("$AAPT" dump badging "$RELEASE_APK")"
+          DEBUG_PACKAGE_METADATA="$(grep -m 1 '^package: ' <<< "$DEBUG_BADGING" || true)"
+          RELEASE_PACKAGE_METADATA="$(grep -m 1 '^package: ' <<< "$RELEASE_BADGING" || true)"
+          DEBUG_LABEL_METADATA="$(grep -m 1 "^application-label:" <<< "$DEBUG_BADGING" || true)"
+          RELEASE_LABEL_METADATA="$(grep -m 1 "^application-label:" <<< "$RELEASE_BADGING" || true)"
+          if [ -z "$DEBUG_PACKAGE_METADATA" ] || [ "$RELEASE_PACKAGE_METADATA" != "$DEBUG_PACKAGE_METADATA" ]; then
+            echo "Signed release APK package/version metadata does not match the validated debug APK."
+            echo "Expected: $DEBUG_PACKAGE_METADATA"
+            echo "Actual: $RELEASE_PACKAGE_METADATA"
+            exit 1
+          fi
+          if [ "$RELEASE_LABEL_METADATA" != "$DEBUG_LABEL_METADATA" ] || [ "$RELEASE_LABEL_METADATA" != "application-label:'Niger Delta WQ'" ]; then
+            echo "Signed release APK application label does not match the expected NDWQ identity."
+            echo "Expected: application-label:'Niger Delta WQ'"
+            echo "Actual: $RELEASE_LABEL_METADATA"
+            exit 1
+          fi
           "$APKSIGNER" verify --verbose --print-certs "$RELEASE_APK"
           mkdir -p ndwq-artifacts
           cp "$RELEASE_APK" ndwq-artifacts/ndwq-integrated-android-release.apk
           {
             echo "NDWQ signed Android release APK"
             echo "Application ID: com.nigerdeltawq.mobile"
+            echo "Package metadata:"
+            echo "$RELEASE_PACKAGE_METADATA"
+            echo "Application label:"
+            echo "$RELEASE_LABEL_METADATA"
             echo "Signing certificate:"
             "$APKSIGNER" verify --verbose --print-certs ndwq-artifacts/ndwq-integrated-android-release.apk
             echo "APK SHA-256:"

@@ -69,3 +69,21 @@ test('Android side-by-side preview must use a distinct package ID', () => {
   assert.match(androidJob, /applicationIdSuffix "\.preview2"/);
   assert.match(androidJob, /com\.nigerdeltawq\.mobile\.preview2/);
 });
+
+test('signed Android release APK must retain the validated package, version and application label', () => {
+  const androidStart = workflow.indexOf('\n  android:\n');
+  const windowsStart = workflow.indexOf('\n  windows-desktop:\n', androidStart);
+  const androidJob = workflow.slice(androidStart, windowsStart);
+  const releaseStart = androidJob.indexOf('\n      - name: Build signed Android release APK when private signing material is configured');
+  const metadataStart = androidJob.indexOf('\n      - name: Record Android APK identity and signing certificate', releaseStart);
+  assert.notEqual(releaseStart, -1, 'optional signed-release step exists');
+  assert.notEqual(metadataStart, -1, 'debug identity step follows the signed-release step');
+  const releaseStep = androidJob.slice(releaseStart, metadataStart);
+  assert.match(releaseStep, /DEBUG_BADGING=.*dump badging "\$DEBUG_APK"/);
+  assert.match(releaseStep, /RELEASE_BADGING=.*dump badging "\$RELEASE_APK"/);
+  assert.match(releaseStep, /\[ "\$RELEASE_PACKAGE_METADATA" != "\$DEBUG_PACKAGE_METADATA" \]/);
+  assert.match(releaseStep, /application-label:'Niger Delta WQ'/);
+  assert.match(releaseStep, /Package metadata:/);
+  assert.match(releaseStep, /Application label:/);
+  assert.match(releaseStep, /ndwq-release-build-metadata\.txt/);
+});
