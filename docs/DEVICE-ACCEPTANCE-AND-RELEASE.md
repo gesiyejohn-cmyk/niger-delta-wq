@@ -1008,3 +1008,27 @@ This is build-version preparation, not proof of update compatibility. It does no
 ## APK metadata verification gate
 
 The Android CI job now checks the built debug APK itself with Android's `aapt dump badging`, requiring the exact package identity `com.nigerdeltawq.mobile`, versionCode `2`, and versionName `1.0.1`. A mismatch fails the job before emulator smoke testing or artifact upload. This verifies the version values in the compiled APK rather than merely trusting that the Gradle patch script ran. A regression test also confirms the version patch is idempotent.
+
+## Exact-head cross-platform CI milestone — 1 December 2026 (run #46645698814)
+
+Branch `ndwq-coordinate-system-upgrade`, exact head `9c47e817156d8879815e0faf033071bb75c5152d`, completed [workflow run #46645698814](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46645698814) with all three required jobs concluding **success**:
+
+- `web-and-tests`: **316 tests passed, 0 failed**; Vite production build and artifact upload passed.
+- `android`: debug APK built; compiled metadata verified as application ID `com.nigerdeltawq.mobile`, label `Niger Delta WQ`, versionCode `2`, versionName `1.0.1`. API 35 CI emulator installed and launched the original package and observed `com.nigerdeltawq.mobile/.MainActivity` as resumed. The isolated preview package `com.nigerdeltawq.mobile.preview2` also installed and launched. The optional signed-release build was **skipped** because private release-signing material is not configured.
+- `windows-desktop`: NSIS installer `Niger-Delta-WQ-Setup-1.0.0.exe` generated and uploaded. Build logs state no code-signing certificate is configured, so signing was skipped.
+
+Android identity evidence:
+- Original debug APK SHA-256: `fc10502428dc77300e114c300ee49dcd5ec439f7cea33cde35ff4fe7a525c2b1`.
+- CI debug certificate SHA-256: `bc337454f3d6067000af1dc6785b90b154e2e6cb383d7ce2d7aa1111bd6d2438`. This is a generated CI debug certificate, not the user's persistent release key.
+- Preview package: `com.nigerdeltawq.mobile.preview2`; preview APK SHA-256: `9e0543d12dafb3f9db70b561a214b200e030a3c5116c37e1601070aa35e1b278`.
+
+Exact-head artifacts (GitHub ZIP archive size and SHA-256):
+- Web `ndwq-integrated-web`: ID `15488065362`, **342,352 bytes**, SHA-256 `dfddd10cfa3193fa46ec0e995fba8453b6b0238f01716eac18fd90d3bb052a44`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46645698814/artifacts/15488065362); expires **15 December 2026 at 12:24:08 UTC**.
+- Android `ndwq-integrated-android-debug-apk`: ID `15487783183`, **8,175,516 bytes**, SHA-256 `1bbef2a2bf425169165ec777bbb2a6fd12e841c0dea47f6bd4ff177b278aa514`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46645698814/artifacts/15487783183); expires **15 December 2026 at 12:28:35 UTC**.
+- Windows `ndwq-integrated-windows-desktop`: ID `15487862638`, **95,617,493 bytes**, SHA-256 `4e46eb95ed4af318e807aabe220bb7d7ff88cf5bb428c5e41bdba5cd267d2e72`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46645698814/artifacts/15487862638); expires **15 December 2026 at 12:26:09 UTC**.
+
+This is same-commit automated web/science test, Android build plus emulator install/launcher smoke test, and Windows installer-build evidence. It is **not** physical-device acceptance, production signing, or update-compatibility evidence. The Windows installer is unsigned and has not been installed/runtime-tested on a physical Windows machine. No accessible web deployment/browser acceptance or real-device backup/restore test has been performed. Do not install this debug APK over an existing phone copy, uninstall an existing app, or clear app data before persistent signer continuity and a recoverable backup/restore path are established.
+
+The specifically requested historical [run #43762079209](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/43762079209) is complete and its Android job **failed** at the legacy emulator launch step: after boot, the ADB settings service returned `Broken pipe (32)` while changing animation settings and ADB exited with code `224`, before APK installation/launch. Its Android artifact upload was skipped; it has no APK artifact. The newer bounded emulator workflow passed in run #46645698814, but this historical failure is retained as diagnostic evidence, not counted as a current branch failure.
+
+PR #2 remains open, draft and unmerged. No merge, production signing, public deployment, or release was performed.

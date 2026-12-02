@@ -46,7 +46,7 @@ base64 -w 0 ndwq-release-upload.keystore
 **macOS:**
 
 ```sh
-base64 < ndwq-release-upload.keystore | tr -d '\\n'
+base64 < ndwq-release-upload.keystore | tr -d '\n'
 ```
 
 **Windows PowerShell:**

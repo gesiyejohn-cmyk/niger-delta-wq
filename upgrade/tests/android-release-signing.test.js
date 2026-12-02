@@ -45,3 +45,12 @@ test('release signing writes a restricted keystore and credential-free Gradle in
   assert.equal(fs.statSync(result.initScriptPath).mode & 0o777, 0o600);
   assert.equal(env.NDWQ_RELEASE_KEYSTORE_PATH, result.keystorePath);
 });
+
+test('macOS signing guide removes newline characters from wrapped base64 output', () => {
+  const guide = fs.readFileSync(
+    new URL('../../../docs/ANDROID-RELEASE-SIGNING-SETUP.md', import.meta.url),
+    'utf8'
+  );
+  assert.match(guide, /base64 < ndwq-release-upload\\.keystore \\| tr -d '\\\\n'/);
+  assert.doesNotMatch(guide, /tr -d '\\\\\\\\n'/);
+});
