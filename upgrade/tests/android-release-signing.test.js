@@ -51,6 +51,8 @@ test('macOS signing guide removes newline characters from wrapped base64 output'
     new URL('../../../docs/ANDROID-RELEASE-SIGNING-SETUP.md', import.meta.url),
     'utf8'
   );
-  assert.match(guide, /base64 < ndwq-release-upload\\.keystore \\| tr -d '\\\\n'/);
-  assert.doesNotMatch(guide, /tr -d '\\\\\\\\n'/);
+  const correctMacOsCommand = String.raw`base64 < ndwq-release-upload.keystore | tr -d '\n'`;
+  const oldIncorrectMacOsCommand = String.raw`tr -d '\\n'`;
+  assert.ok(guide.includes(correctMacOsCommand), 'The macOS command must remove newline characters, not backslashes.');
+  assert.ok(!guide.includes(oldIncorrectMacOsCommand), 'The macOS command must not pass a double-backslash escape to tr.');
 });
