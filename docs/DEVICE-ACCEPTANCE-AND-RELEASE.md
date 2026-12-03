@@ -1032,3 +1032,21 @@ This is same-commit automated web/science test, Android build plus emulator inst
 The specifically requested historical [run #43762079209](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/43762079209) is complete and its Android job **failed** at the legacy emulator launch step: after boot, the ADB settings service returned `Broken pipe (32)` while changing animation settings and ADB exited with code `224`, before APK installation/launch. Its Android artifact upload was skipped; it has no APK artifact. The newer bounded emulator workflow passed in run #46645698814, but this historical failure is retained as diagnostic evidence, not counted as a current branch failure.
 
 PR #2 remains open, draft and unmerged. No merge, production signing, public deployment, or release was performed.
+
+
+## Exact-head CI result — 2 December 2026 (run #46883091088)
+
+Branch `ndwq-coordinate-system-upgrade`, commit `7f3c5fc30edf492a572236fede473e3be1b4110d`, completed [workflow run #46883091088](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46883091088):
+
+- `web-and-tests`: **317 tests passed, 0 failed**; Vite production build and web artifact upload passed.
+- `windows-desktop`: NSIS installer build and artifact upload passed. Installer creation is not Windows runtime acceptance.
+- `android`: **failed** at `Build debug APK` during Gradle root-project classpath resolution. The log lists numerous unresolved transitive artifacts (including Kotlin stdlib, Apache HttpComponents, ASM, JNA and others) from the configured Google Maven and Maven Central repositories. The step retried four times and still failed. No APK was produced; emulator, signing, identity and upload steps were skipped. The available log does not establish whether the upstream cause was a repository outage, rate limit, or runner network issue. Do not change repository mirrors without confirming a trustworthy source and diagnosing the transport response.
+
+Artifacts from this exact commit:
+- Web `ndwq-integrated-web`: ID `15602833147`, **342,352 bytes**, SHA-256 `6db869a92d8bbac5a0c175341fb12f9faf6bc3a9513a5bd927019510457220a9`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46883091088/artifacts/15602833147); expires **16 December 2026 at 12:38:48 UTC**.
+- Windows `ndwq-integrated-windows-desktop`: ID `15603003463`, **95,617,590 bytes**, SHA-256 `e3cb264265052fe211bb2fb23099a52c2c5e42a0ca0ceb1828343dae13f21dac`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/46883091088/artifacts/15603003463); expires **16 December 2026 at 12:40:23 UTC**.
+- No Android artifact exists for this run.
+
+The release-signing guide's macOS Base64 newline command and its regression test are present in this commit. The web test/build evidence verifies that test, but the Android packaging workflow did not reach APK build. A prior same-branch run `#46645698814` passed all three platform jobs on commit `9c47e817156d8879815e0faf033071bb75c5152d`; it remains the latest successful three-platform evidence, not evidence for this newer commit.
+
+**Current engineering checkpoint:** diagnose why Gradle cannot retrieve a broad set of Android build classpath artifacts in this runner and obtain a successful Android build on the current branch head. Do not treat this as an application source-code compilation failure; Gradle failed before Android project configuration completed. Do not claim an Android APK, emulator launch, or release-signing check for run #46883091088.
