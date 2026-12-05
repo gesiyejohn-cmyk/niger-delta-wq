@@ -1093,3 +1093,24 @@ Artifacts (GitHub uploaded ZIP archive metadata):
 - Windows `ndwq-integrated-windows-desktop`: ID `15843120538`, 95,617,592 bytes, SHA-256 `924d3cbe6a327b3acd14061d28feb7d748f312e5210a85b0f649b20a661ad083`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/47337883679/artifacts/15843120538); expires 18 December 2026.
 
 **Release gate remains blocked:** the debug APK must not be installed over an existing phone copy. Persistent release signing, verification of the same signer across candidate updates, recoverable backup/restore, and physical-device acceptance are still outstanding. Web artifact creation is not public deployment; Windows installer creation is not physical Windows runtime acceptance. No merge, production signing, public deployment or release was performed.
+
+
+## Latest exact-head verification — 5 December 2026
+
+The branch head at this audit is `ab1ecbafa7fff9b215d7b51283561c4aeea0c06f`. PR #2 remains draft, unmerged.
+
+[Run #47438035762](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/47438035762) completed successfully on this exact commit. All three jobs passed:
+- `web-and-tests`: dependency installation, scientific/geophysics tests, web production build and upload passed.
+- `android`: debug APK built; package identity/version verification passed; API 35 emulator installed and launched the original-identity APK; isolated side-by-side preview APK smoke test passed. Optional signed-release build was skipped because persistent release signing secrets are not configured.
+- `windows-desktop`: installer build and upload passed.
+
+Artifact metadata from this run (GitHub ZIP archives):
+- Android `ndwq-integrated-android-debug-apk`: ID `15896258827`, 8,175,539 bytes, SHA-256 `be1fcd99d2a7cb8f1a8bba5203e092830591ce56cffba423f205ecf591c41a57`, expires 18 December 2026; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/47438035762/artifacts/15896258827).
+- Web `ndwq-integrated-web`: ID `15893913935`, 342,352 bytes, SHA-256 `6717507d338325fc5c61523c0846b2c6cafb08c67b9f1e1728733b900bfba368`, expires 18 December 2026; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/47438035762/artifacts/15893913935).
+- Windows `ndwq-integrated-windows-desktop`: ID `15894163818`, 95,617,495 bytes, SHA-256 `270ae34eca3e900a867c58bbddc2ccaaa2f512d867d10b3ddeda2f139904dc82`, expires 18 December 2026; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/47438035762/artifacts/15894163818).
+
+### Required historical run #43762079209 — terminal failure
+
+The requested corrected-launch workflow run [#43762079209](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/43762079209), commit `0e81667b0876f6d3373fd4aa7b8d227843448676`, is terminally failed. Its web and Windows jobs passed; the Android job failed during the emulator smoke-test step and uploaded no Android artifact. The log shows an ADB settings-service `Broken pipe (32)` while changing global animation settings, followed by ADB exit code 224 during emulator teardown. This is an observed emulator/ADB failure; it does not prove an APK application defect. The later successful API 35 emulator smoke test on run #47438035762 provides newer evidence on the current branch head, but does not change the historical run's failed conclusion.
+
+These CI results do not establish physical Android installation/visual acceptance, signing compatibility with an existing phone installation, backup/restore on real device data, Windows physical installation/runtime, or accessible web deployment. Keep all existing phone copies/data untouched until persistent signer continuity and a recoverable backup are verified. No release signing, merge, public deployment or release was performed.
