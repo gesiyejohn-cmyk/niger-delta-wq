@@ -1114,3 +1114,21 @@ Artifact metadata from this run (GitHub ZIP archives):
 The requested corrected-launch workflow run [#43762079209](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/43762079209), commit `0e81667b0876f6d3373fd4aa7b8d227843448676`, is terminally failed. Its web and Windows jobs passed; the Android job failed during the emulator smoke-test step and uploaded no Android artifact. The log shows an ADB settings-service `Broken pipe (32)` while changing global animation settings, followed by ADB exit code 224 during emulator teardown. This is an observed emulator/ADB failure; it does not prove an APK application defect. The later successful API 35 emulator smoke test on run #47438035762 provides newer evidence on the current branch head, but does not change the historical run's failed conclusion.
 
 These CI results do not establish physical Android installation/visual acceptance, signing compatibility with an existing phone installation, backup/restore on real device data, Windows physical installation/runtime, or accessible web deployment. Keep all existing phone copies/data untouched until persistent signer continuity and a recoverable backup are verified. No release signing, merge, public deployment or release was performed.
+
+## Latest exact-head CI verification — 6 December 2026
+
+Branch `ndwq-coordinate-system-upgrade` is at commit `d6956a504cd257469787e3b674ab752c793e4619`. PR [#2](https://github.com/gesiyejohn-cmyk/niger-delta-wq/pull/2) remains open, draft and unmerged.
+
+[Run #47522336820](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/47522336820) completed successfully on that exact head. All three required jobs passed:
+- `web-and-tests`: dependency installation, scientific/geophysics tests, web production build and artifact upload passed.
+- `android`: debug APK build, package/version metadata and debug-certificate inspection, API 35 emulator launch of the original application identity, and isolated side-by-side preview APK smoke test all passed. The optional signed-release build was skipped because persistent private release-signing material is not configured.
+- `windows-desktop`: installer generation and artifact upload passed.
+
+Current uploaded artifact ZIP metadata:
+- Web `ndwq-integrated-web`: ID `15933727613`, 342,352 bytes; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/47522336820/artifacts/15933727613); expires 19 December 2026 at 12:57:22 UTC.
+- Android `ndwq-integrated-android-debug-apk`: ID `15933254515`, 8,175,520 bytes; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/47522336820/artifacts/15933254515); expires 19 December 2026 at 13:01:36 UTC.
+- Windows `ndwq-integrated-windows-desktop`: ID `15932719984`, 95,617,597 bytes; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/47522336820/artifacts/15932719984); expires 19 December 2026 at 12:59:03 UTC.
+
+The requested historical run #43762079209 remains failed on its original commit; the later successful emulator smoke tests above supersede it as current evidence but do not rewrite its historical result. The new run's success is CI/emulator evidence only. The APK remains debug-signed, and no signer continuity with an existing phone installation is established. Do not uninstall existing app copies, clear data, or install this APK as an update.
+
+Outstanding release gates: persistent Android release signing and signer/update compatibility; verified recoverable backup/restore on actual phone data; human physical-Android installation, first-screen and core-workflow acceptance; real Windows installer/runtime acceptance; accessible web deployment and browser acceptance; scientific-method/reference/local-calibration review and sign-off. No merge, production signing, public deployment or release was performed.
