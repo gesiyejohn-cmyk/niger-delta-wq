@@ -1171,3 +1171,20 @@ Artifacts are GitHub ZIP archives; archive sizes and SHA-256 digests:
 This is CI and emulator evidence only. It does not establish persistent release signing, signer continuity with existing phone installations, safe update compatibility, physical-device visual/core-workflow acceptance, backup/restore on real phone data, Windows physical installation/runtime, or accessible web deployment/browser acceptance. Do not uninstall existing app copies, clear data, or install the debug APK over them. No signing secrets, private keys, repository settings, production deployment targets, or release permissions were changed. No merge or public release was performed.
 
 The specifically requested historical run [#43762079209](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/43762079209) remains terminally failed in its Android emulator launch step; its web and Windows jobs passed. This newer successful Android emulator run supersedes it as current automated evidence but does not alter that historical failure.
+
+
+## Exact-head CI failure checkpoint — 10 December 2026
+
+Branch `ndwq-coordinate-system-upgrade` was inspected at `8b78afbd06f7dcfaad281aeeb616cb86639b6403`. PR [#2](https://github.com/gesiyejohn-cmyk/niger-delta-wq/pull/2) remains open and unmerged.
+
+[Run #48300854881](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/48300854881) ran on that exact branch head and completed with overall **failure**:
+- `web-and-tests`: passed.
+- `windows-desktop`: passed.
+- `android`: failed at step **“Build debug APK”** (step 11). The emulator launch step was not reached, so this run provides no new Android launch evidence.
+- Android artifact upload did not occur. No Android APK artifact is available from this run.
+
+The run's web artifact `ndwq-integrated-web` (ID `16282986516`, 342,352 bytes) and Windows artifact `ndwq-integrated-windows-desktop` (ID `16284800199`, 95,617,500 bytes) were present and unexpired when checked; both expire 23 December 2026. Downloads: [web](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/48300854881/artifacts/16282986516) and [Windows](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/48300854881/artifacts/16284800199). No Android artifact exists for this run.
+
+The workflow source at this head retries `./gradlew assembleDebug` up to four times, then exits non-zero. The job summary identifies the failed step but the available GitHub read interface did not expose its step log, so the underlying Gradle error is **not diagnosed**. Do not infer a dependency rate-limit or source-code regression without that log. Next action is to retrieve the exact Android job log, identify the failing Gradle task/error, and only then decide whether a code/workflow change is justified. No speculative retry or source change was made.
+
+This failure supersedes the prior successful cross-platform run as the latest exact-head CI status. The 8 December successful run remains valid for its own parent commit only. Release signing remains skipped without private signing material; no physical-device acceptance, safe update compatibility, real-data backup/restore, Windows runtime acceptance, or deployed-web browser acceptance is established. No secrets, keys, settings, deployment targets, merge, or public release were changed.
