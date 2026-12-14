@@ -1253,3 +1253,24 @@ The requested historical [run #43762079209](https://github.com/gesiyejohn-cmyk/n
 
 Remaining acceptance gates are unchanged: persistent production signing and signer continuity; safe signed update/migration compatibility; human physical Android installation, first-screen rendering and core workflows; recoverable backup/restore on real device data; Windows installer installation/runtime on a physical PC; accessible web deployment and supported-browser testing; and scientific references, local calibration assumptions and acceptance sign-off. Do not uninstall existing NDWQ installations, clear their data, or install a debug APK over them. ERT inversion is not implemented; imported inversion/interpolation is not field-data inversion; DRASTIC bands need local justification; WQI alone does not establish potability.
 
+
+
+## Exact branch-head CI and backup-screen inspection — 14 December 2026
+
+The live branch `ndwq-coordinate-system-upgrade` and PR [#2](https://github.com/gesiyejohn-cmyk/niger-delta-wq/pull/2) were rechecked. The PR is still open, draft and unmerged; its head is `8b464cf1217e110848663be2fc5e1994dbaee0a6` and its base is `ndwq-desktop-build-integration`. No merge or repository configuration change was made.
+
+[Run #49108342316](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/49108342316) is a completed successful push run on that exact branch head. Latest-attempt job and step inspection confirms:
+- `web-and-tests`: passed dependency installation, scientific/geophysics tests, web production build and artifact upload.
+- `android`: passed SDK/emulator setup, dependency installation, debug APK build, explicit version setup, identity/certificate recording, API 35 emulator boot and original-identity APK launch, isolated preview APK build and artifact upload. The optional signed-release build was skipped because persistent private signing material is not configured.
+- `windows-desktop`: passed installer build and artifact upload.
+
+Artifacts from this exact run (ZIP archive sizes; all were unexpired when checked):
+- Android `ndwq-integrated-android-debug-apk`: ID `16673258817`, 8,175,535 bytes, SHA-256 `24b3177d857d6b20ede2ba7853d53ad67a534d2bff3584b57532ed8e6c846f83`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/49108342316/artifacts/16673258817); expires **27 December 2026 at 12:20:21 UTC**.
+- Web `ndwq-integrated-web`: ID `16673123569`, 342,352 bytes, SHA-256 `bc3c2704e7bcba7ca2be25c3a71a10d9bb3614d6c97695a7f7a170bc45d9141d`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/49108342316/artifacts/16673123569); expires **27 December 2026 at 12:16:09 UTC**.
+- Windows `ndwq-integrated-windows-desktop`: ID `16673394681`, 95,617,492 bytes, SHA-256 `2fb150c0f5418a1ab6c545f77f55ab70229591b2e9c57f8cea795a2f37c9a399`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/49108342316/artifacts/16673394681); expires **27 December 2026 at 12:17:37 UTC**.
+
+User-facing backup screen review: `upgrade/src/pages/DataBackupPage.jsx` provides a full JSON backup download, file parsing and validation before restore, record-count preview, merge as the default mode, and a confirmation dialog warning that replace clears records and should only proceed after a fresh device backup. It surfaces backup/restore errors and completion counts. The screen does not independently prove that a downloaded backup is recoverable, and the replace warning relies on the user's confirmation; neither the screen nor fake-IndexedDB tests replace a real-device backup-and-restore acceptance test. No source change was justified by this inspection, so this run records evidence rather than changing restore behavior speculatively.
+
+The separately requested historical [run #43762079209](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/43762079209) remains terminally failed at `Launch APK in Android emulator`; its Android artifact upload was skipped. The later successful emulator launches do not change that historical result.
+
+The successful run above verifies automated build/test and emulator smoke-test behavior only. It does not establish persistent production signing/signer continuity, safe update compatibility, physical Android acceptance, recoverable backup/restore on the user's phone, Windows installation/runtime on a physical PC, or accessible web deployment/browser acceptance. Do not uninstall existing phone apps, clear their data, or install a debug APK over them. Scientific limitations remain: ERT inversion is not implemented; imported inversion/interpolation is not field-data inversion; DRASTIC bands require local justification; and WQI alone does not establish potability.
