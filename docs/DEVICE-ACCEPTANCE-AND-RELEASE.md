@@ -1297,3 +1297,22 @@ The UI validates a selected JSON backup before showing per-store record counts, 
 The specifically requested historical [run #43762079209](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/43762079209) is terminally failed: its Android job failed at the exact step `Launch APK in Android emulator`; the Android artifact upload was skipped. Web and Windows jobs passed. This historical result remains failed despite later successful emulator launches; it produced no Android artifact to link.
 
 Release gates remain: persistent production signing and signer continuity; safe signed update/migration compatibility; human physical Android install, first-screen rendering and core-workflow acceptance; recoverable backup/restore on actual device data; Windows installer installation/runtime on a real PC; accessible web deployment and supported-browser acceptance; and documented scientific references, local calibration assumptions and sign-off. Do not uninstall existing NDWQ installations, clear their data, or install a debug APK over them. ERT inversion is not implemented; imported inversion/interpolation is not field-data inversion; DRASTIC bands require local justification; and WQI alone does not establish potability.
+
+
+## Exact branch-head CI verification — 16 December 2026
+
+At the start of this run, branch `ndwq-coordinate-system-upgrade` and open draft PR #2 both pointed to `2896a0031e9a77d884edd592946f77456e916b5d`. The branch was unchanged while this release-evidence update was prepared.
+
+[Push workflow run #49538794891](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/49538794891) completed successfully on that exact commit. All three latest-attempt jobs passed:
+- `web-and-tests`: dependency installation, scientific/geophysics tests, web production build and upload passed.
+- `android`: debug APK build, package identity/certificate recording, API 35 emulator launch of the original-identity APK, side-by-side preview build and artifact upload passed. Optional signed-release build was skipped because persistent private signing material is not configured.
+- `windows-desktop`: installer build and artifact upload passed.
+
+Exact-run artifacts (ZIP archive metadata; all unexpired when inspected):
+- Android `ndwq-integrated-android-debug-apk`: ID `16878968370`, 8,175,482 bytes, GitHub digest `sha256:cf1c698401ba1aaa10d49ee64f28e34f1dfd1977eac279e97485e0775a57c56c`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/49538794891/artifacts/16878968370); expires 29 December 2026 at 12:25:53 UTC.
+- Web `ndwq-integrated-web`: ID `16878927462`, 342,361 bytes, GitHub digest `sha256:e9d4de1e5cbd66afa0697fc30e6136e4ffc8c35ad0be42803a100bf434426672`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/49538794891/artifacts/16878927462); expires 29 December 2026 at 12:22:00 UTC.
+- Windows `ndwq-integrated-windows-desktop`: ID `16878112578`, 95,724,915 bytes, GitHub digest `sha256:895d28cc515324a9f796af6bc5e67d470e165d7bf61d5dba65f6c905b51c1d68`; [download](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/49538794891/artifacts/16878112578); expires 29 December 2026 at 12:24:00 UTC.
+
+The specifically requested historical [run #43762079209](https://github.com/gesiyejohn-cmyk/niger-delta-wq/actions/runs/43762079209) was rechecked. It is terminally completed: web and Windows jobs succeeded; Android job failed at the exact step `Launch APK in Android emulator`; the subsequent Android artifact-upload step was skipped. No APK artifact exists for that historical run. The later successful emulator tests are separate evidence and do not rewrite that failure.
+
+These exact-head CI results establish automated build/test and emulator smoke-test success only. They do not establish persistent release signing, signer continuity, safe signed update/migration compatibility, human physical-device acceptance, actual-device backup recovery, Windows installation/runtime, or accessible web deployment/browser acceptance. Do not uninstall existing phone apps, clear data, or install a debug APK over them. Scientific limitations remain: ERT inversion is not implemented; imported inversion/interpolation is not field-data inversion; DRASTIC bands require local justification; and WQI alone does not establish potability.
