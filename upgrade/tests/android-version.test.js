@@ -16,7 +16,7 @@ const fixture = [
   '    }',
   '}',
   ''
-].join('\\n');
+].join('\n');
 
 function withGradle(t, content = fixture) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ndwq-version-'));
@@ -31,9 +31,9 @@ test('generated Android defaultConfig receives the next explicit version without
   const file = withGradle(t);
   assert.deepEqual(setAndroidVersion(file, validEnv()), { versionCode: 2, versionName: '1.0.1' });
   const output = fs.readFileSync(file, 'utf8');
-  assert.match(output, /applicationId "com\\.nigerdeltawq\\.mobile"/);
+  assert.match(output, /applicationId "com\.nigerdeltawq\.mobile"/);
   assert.match(output, /versionCode 2/);
-  assert.match(output, /versionName '1\\.0\\.1'/);
+  assert.match(output, /versionName '1\.0\.1'/);
 });
 test('Android version configuration rejects missing, non-integer and non-positive version codes', (t) => {
   const file = withGradle(t);
@@ -48,7 +48,7 @@ test('Android version configuration rejects malformed version names', (t) => {
   }
 });
 test('ambiguous generated Gradle configuration is left unchanged', (t) => {
-  const file = withGradle(t, fixture.replace('versionCode 1', 'versionCode 1\\n        versionCode 3'));
+  const file = withGradle(t, fixture.replace('versionCode 1', 'versionCode 1\n        versionCode 3'));
   const before = fs.readFileSync(file, 'utf8');
   assert.throws(() => setAndroidVersion(file, validEnv()), /exactly one versionCode/);
   assert.equal(fs.readFileSync(file, 'utf8'), before);
