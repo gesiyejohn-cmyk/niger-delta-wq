@@ -339,3 +339,40 @@ test('version 1 database upgrade creates current stores and indexes without repl
     await deleteDB(databaseName);
   }
 });
+
+
+test('repairs a missing samples index during upgrade without replacing existing records', async () => {
+  const databaseName = 'niger-delta-wq-missing-index-upgrade-regression';
+  await deleteDB(databaseName);
+  let legacyDb;
+  let upgradedDb;
+  try {
+    legacyDb = await openDB(databaseName, 8, {
+      upgrade(database) {
+        const samples = database.createObjectStore('samples', { keyPath: 'id' });
+        // Simulate an older/corrupt schema where only one expected index exists.
+        samples.createIndex('byCode', 'sampleCode');
+      }
+    });
+    const existing = {
+      id: 'missing-index-sample',
+      sampleCode: 'GW-INDEX-01',
+      collectionDate: '2026-12-01',
+      measurements: { pH: 7.1, nitrate: null }
+    };
+    await legacyDb.put('samples', existing);
+    legacyDb.close();
+    legacyDb = undefined;
+
+    upgradedDb = await openDB(databaseName, DATABASE_VERSION, { upgrade: upgradeDatabase });
+    const samples = upgradedDb.transaction('samples', 'readonly').store;
+    assert.equal(samples.indexNames.contains('byCode'), true);
+    assert.equal(samples.indexNames.contains('byDate'), true);
+    assert.equal(samples.index('byDate').keyPath, 'collectionDate');
+    assert.deepEqual(await upgradedDb.get('samples', existing.id), existing);
+  } finally {
+    legacyDb?.close();
+    upgradedDb?.close();
+    await deleteDB(databaseName);
+  }
+});
